@@ -1,0 +1,138 @@
+@startuml Event Approval Workflow - Sequence Diagram
+
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam participant {
+    BackgroundColor #F5F5F5
+    BorderColor #333333
+}
+
+title Club Event Management - Complete Approval Workflow
+
+actor "Club Head" as CH
+participant "ClubHeadController" as CHC
+participant "EventService" as ES
+participant "EventFactory" as EF
+participant "EventRepository" as ER
+
+actor "Faculty Head" as FH
+participant "FacultyHeadController" as FHC
+
+actor "Info Cell" as IC
+participant "InfoCellController" as ICC
+participant "VenueService" as VS
+participant "VenueAllocationStrategy" as VAS
+
+actor "Dean" as DN
+participant "DeanController" as DC
+
+actor "Student" as ST
+participant "RegistrationController" as RC
+participant "RegistrationService" as RS
+
+participant "NotificationManager\n(Singleton)" as NM
+participant "NotificationService" as NS
+
+== Step 1: Event Creation (Factory Pattern) ==
+
+CH -> CHC: POST /api/events/create
+activate CHC
+CHC -> ES: createEvent(dto)
+activate ES
+ES -> EF: createEvent(EventType.WORKSHOP)
+activate EF
+note right of EF: **Factory Pattern**\nReturns Workshop instance
+EF --> ES: Workshop event
+deactivate EF
+ES -> ER: save(event)
+ES -> NS: sendNotification("New event request")
+activate NS
+NS -> NM: getInstance().sendNotification()
+note right of NM: **Singleton Pattern**\nLogs to console
+NS --> ES
+deactivate NS
+ES --> CHC: EventResponseDTO
+deactivate ES
+CHC --> CH: 201 Created\nStatus: PENDING_FACULTY_APPROVAL
+deactivate CHC
+
+== Step 2: Faculty Approval ==
+
+FH -> FHC: POST /api/events/faculty-approve/{id}
+activate FHC
+FHC -> ES: facultyApprove(id, facultyId, remarks)
+activate ES
+ES -> ER: save(event)\nStatus → PENDING_INFO_CELL
+ES -> NS: sendNotification("Faculty approved")
+ES --> FHC: EventResponseDTO
+deactivate ES
+FHC --> FH: 200 OK\nStatus: PENDING_INFO_CELL
+deactivate FHC
+
+== Step 3: Venue Check (Strategy Pattern) ==
+
+IC -> ICC: POST /api/venues/check/{eventId}?strategy=AUTO
+activate ICC
+ICC -> VS: findAvailableVenues(eventId, "AUTO")
+activate VS
+VS -> VAS: new AutoSuggestStrategy()
+note right of VAS: **Strategy Pattern**\nRuntime polymorphism\nselects strategy
+VS -> VAS: allocateVenue(venues, events, date, time)
+activate VAS
+note right of VAS: Filters conflicts:\n(newStart < existingEnd)\nAND (newEnd > existingStart)\nFilters capacity >= expected
+VAS --> VS: List<Venue> suitable venues
+deactivate VAS
+VS --> ICC: List<VenueResponseDTO>
+deactivate VS
+ICC --> IC: 200 OK\nAvailable venues
+deactivate ICC
+
+IC -> ICC: POST /api/venues/approve/{eventId}
+activate ICC
+ICC -> VS: approveVenue(eventId, venueId, remarks)
+activate VS
+VS -> VS: checkVenueConflict()
+note right of VS: Throws VenueConflictException\nif overlap detected
+VS -> ER: save(event)\nStatus → PENDING_DEAN_APPROVAL
+VS -> NS: sendNotification("Venue approved")
+deactivate VS
+ICC --> IC: 200 OK
+deactivate ICC
+
+== Step 4: Dean Approval + Budget Release ==
+
+DN -> DC: POST /api/events/dean-approve/{id}
+activate DC
+DC -> ES: deanApprove(id, remarks)
+activate ES
+ES -> ER: save(event)\nStatus → APPROVED\nBudget.approved = true
+note right of ES: **Budget Released**\ncalculateTotalBudget()
+ES -> NS: sendNotification("🎉 Event APPROVED!")
+ES --> DC: EventResponseDTO
+deactivate ES
+DC --> DN: 200 OK\nStatus: APPROVED\nBudget Released
+deactivate DC
+
+== Step 5: Student Registration ==
+
+ST -> RC: POST /api/registrations/register
+activate RC
+RC -> RS: registerStudent(dto)
+activate RS
+RS -> RS: Validate event status == APPROVED
+RS -> RS: Check duplicate registration
+RS -> ER: save(registration)
+RS -> NS: sendNotification("✅ Registered!")
+activate NS
+NS -> NM: getInstance().sendNotification()
+deactivate NS
+RS --> RC: RegistrationResponseDTO
+deactivate RS
+RC --> ST: 201 Created
+deactivate RC
+
+== Template Method Pattern (Full Pipeline View) ==
+
+note over ES: **Template Method Pattern**\nEventApprovalProcess.processRequest()\n1. validateRequest()\n2. facultyApproval()\n3. venueAllocation()\n4. deanApproval()\n5. releaseBudget()\n6. finalizeRegistration()
+
+@enduml

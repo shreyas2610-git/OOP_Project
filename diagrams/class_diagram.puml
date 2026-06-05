@@ -1,0 +1,318 @@
+@startuml Club Management System - Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor #F5F5F5
+    BorderColor #333333
+    ArrowColor #333333
+}
+
+' ═══════════════════════════════════════════════
+' ENUMS
+' ═══════════════════════════════════════════════
+
+enum EventStatus {
+    PENDING_FACULTY_APPROVAL
+    PENDING_INFO_CELL
+    VENUE_REJECTED
+    PENDING_DEAN_APPROVAL
+    APPROVED
+    REJECTED
+    COMPLETED
+}
+
+enum EventType {
+    WORKSHOP
+    SEMINAR
+    HACKATHON
+    COMPETITION
+    GUEST_LECTURE
+    CULTURAL
+}
+
+enum Role {
+    STUDENT
+    CLUB_HEAD
+    FACULTY_HEAD
+    INFO_CELL
+    DEAN
+}
+
+' ═══════════════════════════════════════════════
+' INTERFACES
+' ═══════════════════════════════════════════════
+
+interface Approvable {
+    +approve(id: Long, remarks: String): void
+    +reject(id: Long, remarks: String): void
+}
+
+interface Manageable<T, ID> {
+    +create(entity: T): T
+    +update(id: ID, entity: T): T
+    +delete(id: ID): void
+}
+
+interface Notifiable {
+    +sendNotification(recipientId: Long, message: String, eventId: Long): void
+}
+
+interface VenueAllocationStrategy {
+    +allocateVenue(allVenues, existingEvents, date, start, end, participants): List<Venue>
+}
+
+' ═══════════════════════════════════════════════
+' USER HIERARCHY (Abstract + Inheritance)
+' ═══════════════════════════════════════════════
+
+abstract class User {
+    -id: Long
+    -name: String
+    -email: String
+    -phone: String
+    -role: Role
+    +login(): String
+    +logout(): String
+}
+
+class Student {
+    -enrollmentNumber: String
+    -department: String
+    -yearOfStudy: Integer
+}
+
+class Faculty {
+    -department: String
+    -designation: String
+}
+
+
+
+class ClubHead {
+    -club: Club
+}
+
+class FacultyHead {
+    -department: String
+    -club: Club
+}
+
+User <|-- Student
+User <|-- Faculty
+User <|-- ClubHead
+User <|-- FacultyHead
+
+' ═══════════════════════════════════════════════
+' EVENT HIERARCHY (Abstract + Factory Pattern)
+' ═══════════════════════════════════════════════
+
+abstract class Event {
+    -id: Long
+    -name: String
+    -description: String
+    -date: LocalDate
+    -startTime: LocalTime
+    -endTime: LocalTime
+    -status: EventStatus
+    -eventType: EventType
+    -expectedParticipants: Integer
+    -chiefGuestRequired: Boolean
+    +{abstract} getEventDetails(): String
+}
+
+class Workshop {
+    -maxTeamSize: Integer
+    -toolsRequired: String
+    +getEventDetails(): String
+}
+
+class Seminar {
+    -topicArea: String
+    -speakerCount: Integer
+    +getEventDetails(): String
+}
+
+class Competition {
+    -prizePool: Double
+    -maxTeams: Integer
+    -rulesDocument: String
+    +getEventDetails(): String
+}
+
+class Hackathon {
+    -durationHours: Integer
+    -techStack: String
+    -maxTeamSize: Integer
+    +getEventDetails(): String
+}
+
+class GuestLecture {
+    -lecturerName: String
+    -lecturerBio: String
+    +getEventDetails(): String
+}
+
+class CulturalEvent {
+    -performanceType: String
+    -equipmentNeeded: String
+    +getEventDetails(): String
+}
+
+Event <|-- Workshop
+Event <|-- Seminar
+Event <|-- Competition
+Event <|-- Hackathon
+Event <|-- GuestLecture
+Event <|-- CulturalEvent
+
+' ═══════════════════════════════════════════════
+' DOMAIN CLASSES
+' ═══════════════════════════════════════════════
+
+class Club {
+    -id: Long
+    -name: String
+    -description: String
+    -foundedDate: LocalDate
+    +addEvent(event: Event): void
+    +addCluster(cluster: Cluster): void
+}
+
+class Cluster {
+    -id: Long
+    -name: String
+    -description: String
+}
+
+class Venue {
+    -id: Long
+    -name: String
+    -location: String
+    -capacity: Integer
+    -hasProjector: Boolean
+    -hasAC: Boolean
+    -hasWhiteboard: Boolean
+}
+
+class Budget {
+    -id: Long
+    -foodCost: Double
+    -decorationCost: Double
+    -guestHonorarium: Double
+    -printingCost: Double
+    -miscellaneousCost: Double
+    -totalBudget: Double
+    -approved: Boolean
+    +calculateTotalBudget(): Double
+}
+
+class EventRequest {
+    -id: Long
+    -status: EventStatus
+    -remarks: String
+    -facultyRemarks: String
+    -venueRemarks: String
+    -deanRemarks: String
+    -createdAt: LocalDateTime
+    -updatedAt: LocalDateTime
+}
+
+class Registration {
+    -id: Long
+    -registeredAt: LocalDateTime
+}
+
+
+
+class Notification {
+    -id: Long
+    -message: String
+    -sentAt: LocalDateTime
+    -isRead: Boolean
+}
+
+' ═══════════════════════════════════════════════
+' HAS-A RELATIONSHIPS
+' ═══════════════════════════════════════════════
+
+Event "1" *-- "1" Budget : HAS-A (Composition)
+Event "1" o-- "1" Venue : HAS-A (Aggregation)
+Event "1" *-- "0..*" Registration : HAS-MANY
+Event "1" *-- "0..*" Notification : HAS-MANY
+
+Club "1" *-- "0..*" Event : HAS-MANY
+Club "1" *-- "0..*" Cluster : HAS-MANY (Composition)
+Club "1" o-- "1" ClubHead : HAS-A
+Club "1" o-- "1" FacultyHead : HAS-A
+
+EventRequest "1" --> "1" Event
+EventRequest "1" --> "1" User : requestedBy
+Registration "1" --> "1" Student
+Registration "1" --> "1" Event
+
+Notification "1" --> "1" User : recipient
+Notification "1" --> "0..1" Event
+
+' ═══════════════════════════════════════════════
+' DESIGN PATTERNS
+' ═══════════════════════════════════════════════
+
+class EventFactory <<Factory>> {
+    +{static} createEvent(type: EventType): Event
+}
+
+EventFactory ..> Event : creates
+
+class AutoSuggestStrategy
+class ManualSelectionStrategy
+class PriorityAllocationStrategy
+
+VenueAllocationStrategy <|.. AutoSuggestStrategy
+VenueAllocationStrategy <|.. ManualSelectionStrategy
+VenueAllocationStrategy <|.. PriorityAllocationStrategy
+
+abstract class EventApprovalProcess <<Template Method>> {
+    +{final} processRequest(request: EventRequest): void
+    #{abstract} validateRequest(request: EventRequest): void
+    #{abstract} facultyApproval(request: EventRequest): void
+    #{abstract} venueAllocation(request: EventRequest): void
+    #{abstract} deanApproval(request: EventRequest): void
+    #{abstract} releaseBudget(request: EventRequest): void
+    #{abstract} finalizeRegistration(request: EventRequest): void
+}
+
+class StandardEventApproval
+
+EventApprovalProcess <|-- StandardEventApproval
+
+class NotificationManager <<Singleton>> {
+    -{static} INSTANCE: NotificationManager
+    -notificationHistory: List<Notification>
+    -NotificationManager()
+    +{static} getInstance(): NotificationManager
+    +sendNotification(notification: Notification): void
+    +getNotifications(): List<Notification>
+}
+
+' ═══════════════════════════════════════════════
+' SERVICE LAYER
+' ═══════════════════════════════════════════════
+
+class EventService {
+    +createEvent(dto: EventRequestDTO): EventResponseDTO
+    +facultyApprove(eventId, facultyId, remarks): EventResponseDTO
+    +deanApprove(eventId, remarks): EventResponseDTO
+}
+
+class VenueService {
+    +checkVenueConflict(venueId, date, start, end): boolean
+    +findAvailableVenues(eventId, strategyType): List<VenueResponseDTO>
+}
+
+class NotificationService
+
+EventService ..|> Manageable
+NotificationService ..|> Notifiable
+VenueService --> VenueAllocationStrategy : uses
+
+@enduml

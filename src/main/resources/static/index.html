@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club Coordination & Event Management Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #000000;
+            --bg-surface: #09090b;
+            --bg-card: #09090b;
+            --border-glow: rgba(255, 255, 255, 0.08);
+            --border-light: #27272a;
+            
+            --color-primary: #ffffff;
+            --color-primary-glow: rgba(255, 255, 255, 0.06);
+            --color-secondary: #a1a1aa;
+            --color-success: #ffffff;
+            --color-warning: #e4e4e7;
+            --color-danger: #a1a1aa;
+            --color-text-main: #ffffff;
+            --color-text-muted: #71717a;
+            
+            --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--color-text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 255, 255, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(255, 255, 255, 0.01) 0px, transparent 50%);
+        }
+
+        header {
+            background: rgba(9, 9, 11, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .nav-tabs-container {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-right: auto;
+            margin-left: 3rem;
+        }
+        @media (max-width: 768px) {
+            .nav-tabs-container {
+                margin-left: 1.5rem;
+                gap: 1rem;
+            }
+        }
+        .nav-tab {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 0.5rem 0.25rem;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+        .nav-tab:hover {
+            color: var(--color-text-main);
+        }
+        .nav-tab.active {
+            color: var(--color-text-main);
+            border-bottom-color: #ffffff;
+            font-weight: 600;
+        }
+
+        .user-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: #09090b;
+            border: 1px solid var(--border-light);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .user-selector:hover {
+            border-color: #ffffff;
+        }
+
+        .user-selector span {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            font-weight: 500;
+        }
+
+        select {
+            background: transparent;
+            border: none;
+            color: var(--color-text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            padding-right: 0.5rem;
+        }
+
+        select option {
+            background-color: #09090b;
+            color: var(--color-text-main);
+        }
+
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+            flex-grow: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.5);
+            transition: var(--transition-smooth);
+        }
+
+        .glass-panel:hover {
+            border-color: #52525b;
+        }
+
+        .panel-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+
+        .user-profile-badge {
+            background: #18181b;
+            border: 1px solid var(--border-light);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .profile-info h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .profile-info p {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .role-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .role-tag.student { background: transparent; color: #ffffff; border: 1px solid #27272a; }
+        .role-tag.club_head { background: #ffffff; color: #000000; border: 1px solid #ffffff; }
+        .role-tag.faculty_head { background: transparent; color: #ffffff; border: 1px solid #71717a; }
+        .role-tag.dean { background: #27272a; color: #ffffff; border: 1px solid #27272a; }
+        .role-tag.info_cell { background: transparent; color: #a1a1aa; border: 1px solid #27272a; }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--color-text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        input, textarea, select.form-control {
+            width: 100%;
+            background: #000000;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 0.65rem 0.9rem;
+            color: var(--color-text-main);
+            font-family: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        input:focus, textarea:focus, select.form-control:focus {
+            border-color: #ffffff;
+        }
+
+        .btn {
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #ffffff;
+            border-radius: 6px;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: none;
+        }
+
+        .btn:hover {
+            background: #e4e4e7;
+            border-color: #e4e4e7;
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--color-text-main);
+        }
+
+        .btn-secondary:hover {
+            background: #18181b;
+            border-color: #71717a;
+        }
+
+        .btn-success {
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #ffffff;
+        }
+
+        .btn-success:hover {
+            background: #e4e4e7;
+            border-color: #e4e4e7;
+        }
+
+        .btn-danger {
+            background: transparent;
+            border: 1px solid #71717a;
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            background: #18181b;
+            border-color: #ffffff;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .event-card {
+            background: #09090b;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: var(--transition-smooth);
+        }
+
+        .event-card:hover {
+            border-color: #52525b;
+        }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .event-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .event-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending_faculty_approval { background: transparent; color: #ffffff; border: 1px solid #71717a; }
+        .status-badge.pending_info_cell { background: transparent; color: #ffffff; border: 1px solid #a1a1aa; }
+        .status-badge.pending_dean_approval { background: transparent; color: #ffffff; border: 1px solid #ffffff; }
+        .status-badge.approved { background: #ffffff; color: #000000; border: 1px solid #ffffff; }
+        .status-badge.rejected { background: transparent; color: #71717a; border: 1px solid #27272a; }
+        .status-badge.venue_rejected { background: transparent; color: #71717a; border: 1px solid #27272a; }
+
+        .event-description {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            line-height: 1.4;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .logs-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .logs-container {
+            background: #000000;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 1rem;
+            flex-grow: 1;
+            min-height: 350px;
+            max-height: 600px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .log-entry {
+            border-left: 2px solid #ffffff;
+            padding-left: 0.5rem;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .log-entry.get { border-left-color: #a1a1aa; }
+        .log-entry.post { border-left-color: #ffffff; }
+        .log-entry.put { border-left-color: #e4e4e7; }
+        .log-entry.error { border-left-color: #52525b; }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            color: var(--color-text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .log-method {
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .log-url {
+            color: var(--color-text-main);
+            word-break: break-all;
+        }
+
+        .log-body {
+            color: #d4d4d8;
+            white-space: pre-wrap;
+            margin-top: 0.25rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.5rem;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-light);
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .notification-bell:hover {
+            border-color: #ffffff;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ffffff;
+            color: #000000;
+            font-size: 0.65rem;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-base);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: #09090b;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 0.75rem;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--color-text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            color: var(--color-text-main);
+        }
+
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            background: rgba(255,255,255,0.01);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 0.75rem;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .notification-item:hover {
+            border-color: #71717a;
+        }
+
+        .notification-item.unread {
+            border-left: 3px solid #ffffff;
+        }
+
+        .notification-item .time {
+            font-size: 0.7rem;
+            color: var(--color-text-muted);
+            margin-top: 0.25rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .loader {
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border-top: 2px solid #ffffff;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+            color: #ffffff;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-text-muted);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: var(--transition-smooth);
+        }
+
+        .tab-btn:hover {
+            color: var(--color-text-main);
+        }
+
+        .tab-btn.active {
+            color: #000000;
+            background: #ffffff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Sidebar lists for API Tester */
+        .tester-cat-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--color-text-muted);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        .tester-cat-title:first-child {
+            margin-top: 0;
+        }
+        .tester-endpoint-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+            text-align: left;
+            width: 100%;
+            background: transparent;
+        }
+        .tester-endpoint-btn:hover {
+            color: var(--color-text-main);
+            background: rgba(255,255,255,0.02);
+            border-color: var(--border-light);
+        }
+        .tester-endpoint-btn.active {
+            color: #ffffff;
+            background: #18181b;
+            border-color: #52525b;
+            font-weight: 500;
+        }
+        .method-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.1rem 0.35rem;
+            border-radius: 3px;
+            min-width: 38px;
+            text-align: center;
+        }
+        .method-badge.get { background: transparent; color: #a1a1aa; border: 1px solid #71717a; }
+        .method-badge.post { background: #ffffff; color: #000000; border: 1px solid #ffffff; }
+        .method-badge.put { background: transparent; color: #ffffff; border: 1px solid #ffffff; }
+        .method-badge.delete { background: transparent; color: #71717a; border: 1px solid #27272a; }
+
+        /* ─── Toast Notifications ─── */
+        #toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+        .toast {
+            pointer-events: auto;
+            background: #09090b;
+            border: 1px solid var(--border-light);
+            color: var(--color-text-main);
+            padding: 0.85rem 1.25rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            min-width: 280px;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast-success {
+            border-left: 3px solid #ffffff;
+        }
+        .toast-error {
+            border-left: 3px solid #71717a;
+        }
+        .toast-close {
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--color-text-muted);
+            font-size: 1.2rem;
+            line-height: 1;
+            padding: 0.1rem;
+            transition: var(--transition-smooth);
+        }
+        .toast-close:hover {
+            color: var(--color-text-main);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <h1>Club Coordination Console</h1>
+            <p>Interactive API testing client & workflow visualizer</p>
+        </div>
+
+        <div class="nav-tabs-container">
+            <a href="#/dashboard" class="nav-tab active" id="tab-dashboard">Dashboard Console</a>
+            <a href="#/tester" class="nav-tab" id="tab-tester">API Route Tester</a>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <!-- Notification bell -->
+            <div class="notification-bell" onclick="openNotificationsModal()">
+                <span>🔔</span>
+                <div class="notification-count" id="notificationCount">0</div>
+            </div>
+
+            <!-- Current simulation context selector -->
+            <div class="user-selector">
+                <span>Acting as:</span>
+                <select id="userSelect" onchange="onUserChanged()">
+                    <option value="">Loading users...</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page 1: Dashboard Console View -->
+    <div id="page-dashboard" class="app-container">
+        <main style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Global stats -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Clubs</div>
+                    <div class="stat-value" id="statClubs">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Venues</div>
+                    <div class="stat-value" id="statVenues">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Events</div>
+                    <div class="stat-value" id="statEvents">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Approvals Pending</div>
+                    <div class="stat-value" id="statPending">-</div>
+                </div>
+            </section>
+
+            <!-- Dashboard controls based on selected user -->
+            <section class="glass-panel" id="userDashboardPanel">
+                <div class="panel-title">
+                    <span id="dashboardTitle">Dashboard</span>
+                </div>
+                
+                <!-- Dynamic profile badge -->
+                <div class="user-profile-badge">
+                    <div class="profile-info">
+                        <h3 id="profileName">-</h3>
+                        <p id="profileRoleMeta">-</p>
+                    </div>
+                    <div class="role-tag" id="profileRoleTag">-</div>
+                </div>
+
+                <!-- Dynamic control UI inserted here by JS -->
+                <div id="dashboardDynamicContent"></div>
+            </section>
+
+            <!-- Advanced System Analytics -->
+            <section class="glass-panel" id="advancedAnalyticsPanel">
+                <div class="panel-title">
+                    <span>📊 System Insights & Metrics</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem;">
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--color-text-muted); font-weight: 500; text-transform: uppercase; margin-bottom: 0.5rem;">Core Metrics</div>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.25rem;">
+                                <span style="font-size: 0.85rem; color: var(--color-text-muted);">Total Budget Released</span>
+                                <span style="font-weight: 600; font-size: 0.85rem;" id="calcBudgetReleased">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.25rem;">
+                                <span style="font-size: 0.85rem; color: var(--color-text-muted);">Most Active Club</span>
+                                <span style="font-weight: 600; font-size: 0.85rem;" id="calcActiveClub">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.25rem;">
+                                <span style="font-size: 0.85rem; color: var(--color-text-muted);">Most Popular Event</span>
+                                <span style="font-weight: 600; font-size: 0.85rem;" id="calcPopularEvent">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.25rem;">
+                                <span style="font-size: 0.85rem; color: var(--color-text-muted);">Event Registration Rate</span>
+                                <span style="font-weight: 600; font-size: 0.85rem;" id="calcRegRate">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--color-text-muted); font-weight: 500; text-transform: uppercase; margin-bottom: 0.5rem;">Venue Bookings Utilization</div>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;" id="calcVenueUtilization">
+                            <span style="font-size: 0.85rem; color: var(--color-text-muted); font-style: italic;">No bookings found.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- System Management Section -->
+            <section class="glass-panel" id="systemManagementPanel">
+                <div class="panel-title">
+                    <span>🔧 System Management & Seeding</span>
+                    <button class="btn btn-secondary" style="margin-left: auto; padding: 0.4rem 0.8rem; font-size: 0.8rem;" id="btnResetDb" onclick="triggerDbReset()">⚡ Reset & Rich Seed DB</button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1.5rem;">
+                    <!-- Create Student Form -->
+                    <div style="border-right: 1px solid var(--border-light); padding-right: 1.5rem;">
+                        <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--color-secondary);">➕ Create Student</div>
+                        <form id="createStudentForm" onsubmit="submitCreateStudent(event)">
+                            <div class="form-group">
+                                <label for="studName">Full Name *</label>
+                                <input type="text" id="studName" required placeholder="e.g. Karan Malhotra" style="padding: 0.4rem 0.6rem;">
+                            </div>
+                            <div class="form-group">
+                                <label for="studEmail">Email *</label>
+                                <input type="email" id="studEmail" required placeholder="e.g. karan@college.edu" style="padding: 0.4rem 0.6rem;">
+                            </div>
+                            <div class="form-group">
+                                <label for="studPhone">Phone</label>
+                                <input type="text" id="studPhone" placeholder="e.g. 9876543230" style="padding: 0.4rem 0.6rem;">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="studRoll">Roll/Enrollment *</label>
+                                    <input type="text" id="studRoll" required placeholder="CSE2023050" style="padding: 0.4rem 0.6rem;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="studYear">Year (1-4) *</label>
+                                    <input type="number" id="studYear" required min="1" max="4" value="3" style="padding: 0.4rem 0.6rem;">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="studDept">Department *</label>
+                                <input type="text" id="studDept" required placeholder="e.g. Computer Science" style="padding: 0.4rem 0.6rem;">
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%; justify-content: center; font-size: 0.8rem; padding: 0.4rem;">Create Student</button>
+                        </form>
+                    </div>
+
+                    <!-- Create Venue Form -->
+                    <div style="border-right: 1px solid var(--border-light); padding-right: 1.5rem; padding-left: 0.5rem;">
+                        <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--color-secondary);">🏢 Create Venue</div>
+                        <form id="createVenueForm" onsubmit="submitCreateVenue(event)">
+                            <div class="form-group">
+                                <label for="venueName">Venue Name *</label>
+                                <input type="text" id="venueName" required placeholder="e.g. Computer Lab 302" style="padding: 0.4rem 0.6rem;">
+                            </div>
+                            <div class="form-group">
+                                <label for="venueLoc">Location *</label>
+                                <input type="text" id="venueLoc" required placeholder="e.g. Block C, 4th Floor" style="padding: 0.4rem 0.6rem;">
+                            </div>
+                            <div class="form-group">
+                                <label for="venueCap">Capacity *</label>
+                                <input type="number" id="venueCap" required min="1" value="40" style="padding: 0.4rem 0.6rem;">
+                            </div>
+                            <div class="form-group" style="display: flex; gap: 1rem; margin-top: 0.75rem; margin-bottom: 1.25rem;">
+                                <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: var(--color-text-main); cursor: pointer;">
+                                    <input type="checkbox" id="venueAC" style="width: auto;"> AC
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: var(--color-text-main); cursor: pointer;">
+                                    <input type="checkbox" id="venueProj" style="width: auto;"> Projector
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: var(--color-text-main); cursor: pointer;">
+                                    <input type="checkbox" id="venueBoard" style="width: auto;"> Board
+                                </label>
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%; justify-content: center; font-size: 0.8rem; padding: 0.4rem;">Create Venue</button>
+                        </form>
+                    </div>
+
+                    <!-- Assign Club Form -->
+                    <div style="padding-left: 0.5rem;">
+                        <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--color-secondary);">🔗 Assign Club to User</div>
+                        <form id="assignClubForm" onsubmit="submitAssignClub(event)">
+                            <div class="form-group">
+                                <label for="assignUserSelect">Select Student / Faculty Head *</label>
+                                <select id="assignUserSelect" class="form-control" required style="padding: 0.4rem 0.6rem; width: 100%; background: #000000; border: 1px solid var(--border-light); color: #ffffff; border-radius: 6px;">
+                                    <option value="">Loading users...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="assignClubSelect">Select Club *</label>
+                                <select id="assignClubSelect" class="form-control" required style="padding: 0.4rem 0.6rem; width: 100%; background: #000000; border: 1px solid var(--border-light); color: #ffffff; border-radius: 6px;">
+                                    <option value="">Loading clubs...</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%; justify-content: center; font-size: 0.8rem; padding: 0.4rem; margin-top: 2rem;">Assign Club</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main view/list section -->
+            <section class="glass-panel">
+                <div class="panel-title">
+                    <span>📅 Event Catalog</span>
+                    <button class="btn btn-secondary" style="margin-left: auto; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="loadEvents()">🔄 Refresh</button>
+                </div>
+                <div class="events-grid" id="eventsGrid">
+                    <p style="color: var(--color-text-muted); text-align: center; padding: 2rem;">Loading event catalog...</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Right sidebar console logging API actions -->
+        <aside class="logs-panel glass-panel">
+            <div class="panel-title">
+                <span>💻 API Terminal Console</span>
+                <button class="btn btn-secondary" style="margin-left: auto; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="clearLogs()">Clear</button>
+            </div>
+            <div class="logs-container" id="logsContainer">
+                <div style="color: var(--color-text-muted); font-style: italic;">All requests initiated from the dashboard will show here in real-time.</div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Page 2: API Route Tester View -->
+    <div id="page-tester" class="app-container" style="display: none; grid-template-columns: 320px 1fr; gap: 2rem;">
+        <!-- Left column: Categorized list of endpoints -->
+        <aside class="glass-panel" style="padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; max-height: 80vh; overflow-y: auto;">
+            <div class="panel-title" style="margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; font-size: 1.1rem;">
+                <span>Endpoints</span>
+            </div>
+            
+            <div class="tester-categories" id="testerCategories" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <!-- Filled dynamically by JavaScript -->
+            </div>
+        </aside>
+        
+        <!-- Right column: Interactive Endpoint details, parameters, and response view -->
+        <main style="display: flex; flex-direction: column; gap: 2rem; max-height: 80vh; overflow-y: auto;">
+            <section class="glass-panel" id="testerRequestPanel">
+                <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 0.75rem;">
+                    <span id="testerTitle">Select an Endpoint</span>
+                    <span id="testerMethodBadge" class="status-badge" style="display: none; border-radius: 4px; padding: 0.2rem 0.5rem; font-weight: 700; letter-spacing: 0.05em;">GET</span>
+                </div>
+                
+                <div id="testerDescription" style="color: var(--color-text-muted); font-size: 0.9rem; margin-top: 1rem; margin-bottom: 1.5rem; line-height: 1.5;">
+                    Please select an endpoint from the left sidebar to start testing.
+                </div>
+                
+                <div id="testerFormContent" style="display: none;">
+                    <div style="font-weight: 600; font-size: 0.85rem; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 0.5rem;">Request URL</div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; background: #000000; border: 1px solid var(--border-light); padding: 0.75rem 1rem; border-radius: 6px; display: flex; align-items: center; word-break: break-all; margin-bottom: 1.5rem;">
+                        <span id="testerUrlBase" style="color: var(--color-text-muted);">http://localhost:8081</span>
+                        <span id="testerUrlPath" style="font-weight: 500;">/api/events</span>
+                    </div>
+
+                    <!-- Dynamic helper selectors -->
+                    <div id="testerHelpers" style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; padding: 0.75rem; background: rgba(255,255,255,0.01); border: 1px dashed var(--border-light); border-radius: 6px;">
+                        <div style="font-size: 0.8rem; color: var(--color-text-muted); width: 100%; font-weight: 500;">💡 ID Helpers (Auto-fill values):</div>
+                        <div class="form-group" style="margin-bottom: 0; min-width: 140px; flex-grow: 1;">
+                            <label style="font-size: 0.75rem; margin-bottom: 0.25rem;">Active User</label>
+                            <select id="helperUserSelect" style="padding: 0.4rem; font-size: 0.8rem;" onchange="fillHelperId('user')"></select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0; min-width: 140px; flex-grow: 1;">
+                            <label style="font-size: 0.75rem; margin-bottom: 0.25rem;">Active Event</label>
+                            <select id="helperEventSelect" style="padding: 0.4rem; font-size: 0.8rem;" onchange="fillHelperId('event')"></select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0; min-width: 140px; flex-grow: 1;">
+                            <label style="font-size: 0.75rem; margin-bottom: 0.25rem;">Active Venue</label>
+                            <select id="helperVenueSelect" style="padding: 0.4rem; font-size: 0.8rem;" onchange="fillHelperId('venue')"></select>
+                        </div>
+                    </div>
+                    
+                    <!-- Form parameters -->
+                    <div id="testerParamsContainer" style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                    </div>
+                    
+                    <!-- JSON Request Body -->
+                    <div id="testerBodyGroup" class="form-group" style="display: none; margin-bottom: 1.5rem;">
+                        <label for="testerRequestBody">Request Body (JSON)</label>
+                        <textarea id="testerRequestBody" rows="10" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; background: #000000; color: #ffffff;" placeholder="{}"></textarea>
+                    </div>
+                    
+                    <button class="btn" onclick="sendTesterRequest()">⚡ Send Request</button>
+                </div>
+            </section>
+            
+            <section class="glass-panel" id="testerResponsePanel" style="display: none;">
+                <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 0.75rem;">
+                    <span>Response View</span>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;">
+                        <span id="testerResponseStatus" class="status-badge approved">200 OK</span>
+                        <span id="testerResponseTime" style="color: var(--color-text-muted);">-</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.8rem; color: var(--color-text-muted); font-weight: 500;">Body:</span>
+                        <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="copyTesterResponse()">Copy Response</button>
+                    </div>
+                    <pre id="testerResponseBody" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; background: #000000; border: 1px solid var(--border-light); padding: 1rem; border-radius: 6px; overflow-x: auto; color: #ffffff; max-height: 400px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;"></pre>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notifications Modal overlay -->
+    <div class="modal-overlay" id="notificationsModal" onclick="closeNotificationsModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Notifications Inbox</h3>
+                <button class="modal-close" onclick="closeNotificationsModal(event)">×</button>
+            </div>
+            <div class="notification-list" id="notificationList">
+                <p style="color: var(--color-text-muted); text-align: center; padding: 1rem;">No notifications found.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Setup initial configurations
+        const API_BASE = window.location.origin; // e.g. http://localhost:8081
+        let currentUser = null;
+        let userRole = null;
+        let userId = null;
+
+        // ─── Toast Notifications ───
+        function showToast(message, isSuccess = true) {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${isSuccess ? 'toast-success' : 'toast-error'}`;
+            
+            const icon = isSuccess ? '✓' : '⚠️';
+            
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-grow: 1;">
+                    <span style="font-size: 1.1rem;">${icon}</span>
+                    <span>${message}</span>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function handleNotification(url, method, status, data) {
+            const isError = (status < 200 || status >= 300) || (data && data.success === false);
+            if (isError) {
+                let errMsg = "Action failed";
+                if (data) {
+                    errMsg = data.message || data.error || errMsg;
+                }
+                showToast("Error: " + errMsg, false);
+                return;
+            }
+
+            if (url.includes('/api/venues/approve/')) {
+                showToast("Venue allocation approved successfully!", true);
+            } else if (url.includes('/api/venues/reject/')) {
+                showToast("Venue request rejected successfully.", true);
+            } else if (url.includes('/api/events/faculty-approve/')) {
+                showToast("Event concept approved by Faculty Advisor!", true);
+            } else if (url.includes('/api/events/faculty-reject/')) {
+                showToast("Event concept rejected by Faculty Advisor.", true);
+            } else if (url.includes('/api/events/dean-approve/')) {
+                showToast("Event approved and budget released by Dean!", true);
+            } else if (url.includes('/api/events/dean-reject/')) {
+                showToast("Event proposal rejected by Dean.", true);
+            } else if (url.includes('/api/registrations/register')) {
+                showToast("Successfully registered for the event!", true);
+            } else if (url.includes('/api/events/create')) {
+                showToast("Event proposal submitted successfully!", true);
+            } else if (url.includes('/api/admin/reset-db')) {
+                showToast("Database reset & rich seeding completed!", true);
+            } else if (url.includes('/api/users/students') && method === 'POST') {
+                showToast("Student created successfully!", true);
+            } else if (url.includes('/api/venues') && method === 'POST') {
+                showToast("Venue created successfully!", true);
+            } else if (url.includes('/assign-club') && method === 'POST') {
+                showToast("Club assignment updated successfully!", true);
+            }
+        }
+
+        // Current context user definitions
+        let USERS = {
+            'info-cell': { id: 99, name: 'Info Cell Desk', role: 'INFO_CELL', details: 'Venue Allocation and Management' }
+        };
+
+        // API Endpoint definition list for Route Tester (30 endpoints)
+        const ENDPOINTS = [
+            {
+                category: "Users, Clubs & Venues",
+                name: "Retrieve All Seeded Users",
+                method: "GET",
+                path: "/api/users",
+                description: "Lists all pre-seeded accounts including Students, Club Heads, Faculty Advisors, and Deans.",
+                params: []
+            },
+            {
+                category: "Users, Clubs & Venues",
+                name: "Retrieve All Venues",
+                method: "GET",
+                path: "/api/venues",
+                description: "Fetches all physical venues available in the system.",
+                params: []
+            },
+            {
+                category: "Users, Clubs & Venues",
+                name: "Retrieve All Clubs",
+                method: "GET",
+                path: "/api/clubs",
+                description: "Lists all student organization clubs.",
+                params: []
+            },
+            {
+                category: "Users, Clubs & Venues",
+                name: "Retrieve Club Details",
+                method: "GET",
+                path: "/api/clubs/{id}",
+                description: "Retrieves metadata for a specific club.",
+                params: [
+                    { name: "id", type: "path", placeholder: "Club ID", required: true }
+                ]
+            },
+            {
+                category: "Users, Clubs & Venues",
+                name: "Retrieve Clusters by Club",
+                method: "GET",
+                path: "/api/clubs/{id}/clusters",
+                description: "Returns sub-teams (e.g. Technical, Finance) for a specific Club.",
+                params: [
+                    { name: "id", type: "path", placeholder: "Club ID", required: true }
+                ]
+            },
+            {
+                category: "Users, Clubs & Venues",
+                name: "Retrieve Available Venues for Slot",
+                method: "GET",
+                path: "/api/venues/available",
+                description: "Retrieves venues that are conflict-free for a given date and time range.",
+                params: [
+                    { name: "date", type: "query", placeholder: "YYYY-MM-DD (e.g. 2026-06-15)", required: true },
+                    { name: "start", type: "query", placeholder: "HH:MM:SS (e.g. 09:00:00)", required: true },
+                    { name: "end", type: "query", placeholder: "HH:MM:SS (e.g. 17:00:00)", required: true }
+                ]
+            },
+            {
+                category: "Event Pipeline",
+                name: "Create Event Proposal",
+                method: "POST",
+                path: "/api/events/create",
+                description: "Submit a new event proposal request (Club Head role). Expects detailed attributes.",
+                params: [],
+                body: {
+                    "eventName": "Tech Innovators AI Hackathon 2026",
+                    "description": "24-hour coding marathon building AI solutions.",
+                    "date": "2026-06-15",
+                    "startTime": "09:00:00",
+                    "endTime": "17:00:00",
+                    "eventType": "HACKATHON",
+                    "requestedVenueId": 3,
+                    "expectedParticipants": 40,
+                    "chiefGuestRequired": true,
+                    "clubId": 1,
+                    "clubHeadId": 3,
+                    "foodCost": 15000.0,
+                    "decorationCost": 5000.0,
+                    "guestHonorarium": 10000.0,
+                    "printingCost": 2000.0,
+                    "miscellaneousCost": 3000.0,
+                    "durationHours": 24,
+                    "techStack": "Spring Boot, Java, React"
+                }
+            },
+            {
+                category: "Event Pipeline",
+                name: "Retrieve All Events",
+                method: "GET",
+                path: "/api/events",
+                description: "Fetches all event proposals and active events in the catalog.",
+                params: []
+            },
+            {
+                category: "Event Pipeline",
+                name: "Get Event Details by ID",
+                method: "GET",
+                path: "/api/events/{id}",
+                description: "Fetches complete attributes of a specific event proposal.",
+                params: [
+                    { name: "id", type: "path", placeholder: "Event ID", required: true, helper: "event" }
+                ]
+            },
+            {
+                category: "Event Pipeline",
+                name: "Get Club Head's Events",
+                method: "GET",
+                path: "/api/events/my-events",
+                description: "Fetches all events proposed by a specific Club Head.",
+                params: [
+                    { name: "clubHeadId", type: "query", placeholder: "Club Head User ID", required: true, helper: "user" }
+                ]
+            },
+            {
+                category: "Event Pipeline",
+                name: "Get Events Pending Faculty Review",
+                method: "GET",
+                path: "/api/events/pending-faculty",
+                description: "Lists all event proposals waiting for Faculty Advisor concept sign-off.",
+                params: []
+            },
+            {
+                category: "Event Pipeline",
+                name: "Faculty Head Approval",
+                method: "POST",
+                path: "/api/events/faculty-approve/{id}",
+                description: "Faculty Advisor conceptual approval for the event.",
+                params: [
+                    { name: "id", type: "path", placeholder: "Event ID", required: true, helper: "event" },
+                    { name: "facultyId", type: "query", placeholder: "Faculty Advisor User ID", required: true, helper: "user" },
+                    { name: "remarks", type: "query", placeholder: "Conceptual approval remarks", required: false }
+                ]
+            },
+            {
+                category: "Event Pipeline",
+                name: "Faculty Head Rejection",
+                method: "POST",
+                path: "/api/events/faculty-reject/{id}",
+                description: "Faculty Advisor conceptual rejection of the event proposal.",
+                params: [
+                    { name: "id", type: "path", placeholder: "Event ID", required: true, helper: "event" },
+                    { name: "facultyId", type: "query", placeholder: "Faculty Advisor User ID", required: true, helper: "user" },
+                    { name: "remarks", type: "query", placeholder: "Remarks for rejection", required: false }
+                ]
+            },
+            {
+                category: "Event Pipeline",
+                name: "Query Venues via Strategy Pattern",
+                method: "POST",
+                path: "/api/venues/check/{eventId}",
+                description: "Query availability strategies (AUTO, MANUAL, PRIORITY) for Info Cell allocation.",
+                params: [
+                    { name: "eventId", type: "path", placeholder: "Event ID", required: true, helper: "event" },
+                    { name: "strategy", type: "query", placeholder: "AUTO / MANUAL / PRIORITY", defaultValue: "AUTO", required: true }
+                ]
+            },
+            {
+                category: "Event Pipeline",
+                name: "Assign and Approve Venue",
+                method: "POST",
+                path: "/api/venues/approve/{eventId}",
+                description: "Formally allocate and approve a venue for an event (Info Cell).",
+                params: [
+                    { name: "eventId", type: "path", placeholder: "Event ID", required: true, helper: "event" }
+                ],
+                body: {
+                    "venueId": 3,
+                    "remarks": "Computer Lab 301 is slot-free. Approved."
+                }
+            },
+            {
+                category: "Event Pipeline",
+                name: "Reject Venue Allocation",
+                method: "POST",
+                path: "/api/venues/reject/{eventId}",
+                description: "Reject the venue proposal for an event request (Info Cell).",
+                params: [
+                    { name: "eventId", type: "path", placeholder: "Event ID", required: true, helper: "event" },
+                    { name: "remarks", type: "query", placeholder: "Rejection remarks", required: false }
+                ]
+            },
+            {
+                category: "Event Pipeline",
+                name: "Get Events Pending Dean Review",
+                method: "GET",
+                path: "/api/events/pending-dean",
+                description: "Lists all events that cleared faculty and venue checks and require Dean's signature.",
+                params: []
+            },
+            {
+                category: "Event Pipeline",
+                name: "Dean Final Approval & Budget Release",
+                method: "POST",
+                path: "/api/events/dean-approve/{id}",
+                description: "Dean final sign-off, releases budget funds, and opens event registration.",
+                params: [
+                    { name: "id", type: "path", placeholder: "Event ID", required: true, helper: "event" },
+                    { name: "remarks", type: "query", placeholder: "Dean approval/budget remarks", required: false }
+                ]
+            },
+            {
+                category: "Event Pipeline",
+                name: "Dean Final Rejection",
+                method: "POST",
+                path: "/api/events/dean-reject/{id}",
+                description: "Dean final rejection/veto of the event proposal.",
+                params: [
+                    { name: "id", type: "path", placeholder: "Event ID", required: true, helper: "event" },
+                    { name: "remarks", type: "query", placeholder: "Dean remarks", required: false }
+                ]
+            },
+            {
+                category: "Student Registrations",
+                name: "Register Student for Event",
+                method: "POST",
+                path: "/api/registrations/register",
+                description: "Registers a student for a Dean-approved live event.",
+                params: [],
+                body: {
+                    "studentId": 1,
+                    "eventId": 1
+                }
+            },
+            {
+                category: "Student Registrations",
+                name: "Get Registrations by Event",
+                method: "GET",
+                path: "/api/registrations/event/{eventId}",
+                description: "Retrieves list of student registrations for a specific event.",
+                params: [
+                    { name: "eventId", type: "path", placeholder: "Event ID", required: true, helper: "event" }
+                ]
+            },
+            {
+                category: "Student Registrations",
+                name: "Get Registrations by Student",
+                method: "GET",
+                path: "/api/registrations/student/{studentId}",
+                description: "Retrieves all event registrations for a specific Student.",
+                params: [
+                    { name: "studentId", type: "path", placeholder: "Student User ID", required: true, helper: "user" }
+                ]
+            },
+            {
+                category: "Student Registrations",
+                name: "Get Event Registration Count",
+                method: "GET",
+                path: "/api/registrations/count/{eventId}",
+                description: "Returns count of registered students for a specific Event.",
+                params: [
+                    { name: "eventId", type: "path", placeholder: "Event ID", required: true, helper: "event" }
+                ]
+            },
+            {
+                category: "Notifications",
+                name: "Fetch All Notifications for User",
+                method: "GET",
+                path: "/api/notifications/user/{userId}",
+                description: "Fetches full alert inbox history for a specific User.",
+                params: [
+                    { name: "userId", type: "path", placeholder: "User ID", required: true, helper: "user" }
+                ]
+            },
+            {
+                category: "Notifications",
+                name: "Fetch Unread Notifications",
+                method: "GET",
+                path: "/api/notifications/user/{userId}/unread",
+                description: "Gets all unread alert notifications in a User's inbox.",
+                params: [
+                    { name: "userId", type: "path", placeholder: "User ID", required: true, helper: "user" }
+                ]
+            },
+            {
+                category: "Notifications",
+                name: "Mark Notification as Read",
+                method: "PUT",
+                path: "/api/notifications/{id}/read",
+                description: "Marks a specific alert notification as read.",
+                params: [
+                    { name: "id", type: "path", placeholder: "Notification ID", required: true }
+                ]
+            },
+            {
+                category: "Analytics & Reports",
+                name: "Get Participant Tally",
+                method: "GET",
+                path: "/api/analytics/event/{eventId}/participants",
+                description: "Computes total participant checklist tally for an event.",
+                params: [
+                    { name: "eventId", type: "path", placeholder: "Event ID", required: true, helper: "event" }
+                ]
+            },
+            {
+                category: "Analytics & Reports",
+                name: "Get Event Calendar",
+                method: "GET",
+                path: "/api/analytics/events/calendar",
+                description: "Fetches sorted list of events. Sorted by date, name, type or status.",
+                params: [
+                    { name: "sortBy", type: "query", placeholder: "date / name / type / status", defaultValue: "date", required: true }
+                ]
+            },
+            {
+                category: "Analytics & Reports",
+                name: "Get Club Analytics Summary",
+                method: "GET",
+                path: "/api/analytics/club/{clubId}/summary",
+                description: "Gets approved events count, spending profile, and basic metrics for a Club.",
+                params: [
+                    { name: "clubId", type: "path", placeholder: "Club ID", required: true }
+                ]
+            },
+            {
+                category: "Analytics & Reports",
+                name: "Get Global System Analytics",
+                method: "GET",
+                path: "/api/analytics/summary",
+                description: "Computes global summary metrics (Total Clubs, Venues, Events, Approved Events, etc.)",
+                params: []
+            },
+            {
+                category: "System Administration & Management",
+                name: "Reset & Rich Seed Database",
+                method: "POST",
+                path: "/api/admin/reset-db",
+                description: "Resets the database and seeds it with 30+ students, 6 venues, 3 clubs, 12 events, and 50+ registrations.",
+                params: []
+            },
+            {
+                category: "System Administration & Management",
+                name: "Create a Student",
+                method: "POST",
+                path: "/api/users/students",
+                description: "Creates a new Student in the users database.",
+                params: [],
+                body: {
+                    "name": "Karan Malhotra",
+                    "email": "karan@college.edu",
+                    "phone": "9876543230",
+                    "enrollmentNumber": "CSE2023050",
+                    "year": 3,
+                    "department": "Computer Science"
+                }
+            },
+            {
+                category: "System Administration & Management",
+                name: "Create a Faculty Advisor",
+                method: "POST",
+                path: "/api/users/faculties",
+                description: "Creates a new Faculty Head / Advisor in the users database.",
+                params: [],
+                body: {
+                    "name": "Dr. Vikas Rao",
+                    "email": "vikas@college.edu",
+                    "phone": "9876543221",
+                    "department": "Mechanical Eng"
+                }
+            },
+            {
+                category: "System Administration & Management",
+                name: "Create a Club Head",
+                method: "POST",
+                path: "/api/users/clubheads",
+                description: "Creates a new Club Head in the users database.",
+                params: [],
+                body: {
+                    "name": "Kabir Dev",
+                    "email": "kabir@college.edu",
+                    "phone": "9876543223"
+                }
+            },
+            {
+                category: "System Administration & Management",
+                name: "Create a Venue",
+                method: "POST",
+                path: "/api/venues",
+                description: "Creates a new physical venue.",
+                params: [],
+                body: {
+                    "name": "Computer Lab 302",
+                    "location": "Block C, 4th Floor",
+                    "capacity": 30,
+                    "hasProjector": true,
+                    "hasAC": false,
+                    "hasWhiteboard": true
+                }
+            },
+            {
+                category: "System Administration & Management",
+                name: "Assign Club to User",
+                method: "POST",
+                path: "/api/users/{id}/assign-club",
+                description: "Assigns a club to a user (Student, ClubHead, or FacultyHead).",
+                params: [
+                    { name: "id", type: "path", placeholder: "User ID", required: true, helper: "user" },
+                    { name: "clubId", type: "query", placeholder: "Club ID", required: true }
+                ]
+            }
+        ];
+
+        let activeUsersList = [];
+        let activeEventsList = [];
+        let activeVenuesList = [];
+
+        // App startup initialization
+        window.addEventListener('DOMContentLoaded', async () => {
+            initRouter();
+            initTester();
+            await loadDynamicUsers();
+            loadGlobalStats();
+            loadEvents();
+            loadHelperData(); // Seed testing autocomplete selector dropdowns
+            populateManagementDropdowns();
+            setInterval(fetchNotifications, 10000); // Poll notifications every 10 seconds
+        });
+
+        // ─── Router Logic (SPA show/hide based on Location Hash) ──────────
+        function initRouter() {
+            window.addEventListener('hashchange', handleRouting);
+            handleRouting();
+        }
+
+        function handleRouting() {
+            const hash = window.location.hash || '#/dashboard';
+            const pageDashboard = document.getElementById('page-dashboard');
+            const pageTester = document.getElementById('page-tester');
+            const tabDashboard = document.getElementById('tab-dashboard');
+            const tabTester = document.getElementById('tab-tester');
+            
+            tabDashboard.classList.remove('active');
+            tabTester.classList.remove('active');
+            
+            if (hash === '#/tester') {
+                pageDashboard.style.display = 'none';
+                pageTester.style.display = 'grid';
+                tabTester.classList.add('active');
+            } else {
+                pageDashboard.style.display = 'grid';
+                pageTester.style.display = 'none';
+                tabDashboard.classList.add('active');
+                
+                // Refresh dashboard components
+                loadGlobalStats();
+                loadEvents();
+                if (currentUser) {
+                    renderDashboardContent();
+                }
+            }
+        }
+
+        async function loadDynamicUsers() {
+            const select = document.getElementById('userSelect');
+            select.innerHTML = '<option value="">Loading users...</option>';
+            
+            const response = await fetch(`${API_BASE}/api/users`);
+            if (response.ok) {
+                const resData = await response.json();
+                if (resData.success && resData.data) {
+                    const usersList = resData.data;
+                    
+                    // Clear select and temporary USERS map
+                    USERS = {
+                        'info-cell': { id: 99, name: 'Info Cell Desk', role: 'INFO_CELL', details: 'Venue Allocation and Management' }
+                    };
+                    
+                    let studentCount = 1;
+                    usersList.forEach(u => {
+                        let key = '';
+                        let details = '';
+                        let clubId = null;
+                        
+                        if (u.role === 'STUDENT') {
+                            key = `student-${studentCount++}`;
+                            details = `${u.department || 'CSE'}, Year ${u.year || 3}`;
+                        } else if (u.role === 'CLUB_HEAD') {
+                            key = 'club-head';
+                            details = 'Tech Innovators Club Head';
+                            clubId = u.club_id;
+                        } else if (u.role === 'FACULTY_HEAD') {
+                            key = 'faculty-head';
+                            details = 'Advisor of Tech Innovators Club';
+                            clubId = u.fh_club_id;
+                        } else if (u.role === 'DEAN') {
+                            key = 'dean';
+                            details = 'Dean of Student Welfare';
+                        } else {
+                            return;
+                        }
+                        
+                        USERS[key] = {
+                            id: u.id,
+                            name: u.name,
+                            role: u.role,
+                            details: details,
+                            clubId: clubId
+                        };
+                    });
+                    
+                    // Rebuild select options
+                    const options = [];
+                    if (USERS['student-1']) options.push(`<option value="student-1">Student: ${USERS['student-1'].name} (ID: ${USERS['student-1'].id})</option>`);
+                    if (USERS['student-2']) options.push(`<option value="student-2">Student: ${USERS['student-2'].name} (ID: ${USERS['student-2'].id})</option>`);
+                    if (USERS['club-head']) options.push(`<option value="club-head">Club Head: ${USERS['club-head'].name} (ID: ${USERS['club-head'].id})</option>`);
+                    if (USERS['faculty-head']) options.push(`<option value="faculty-head">Faculty Head: ${USERS['faculty-head'].name} (ID: ${USERS['faculty-head'].id})</option>`);
+                    options.push('<option value="info-cell">Info Cell (Venue Management)</option>');
+                    if (USERS['dean']) options.push(`<option value="dean">Dean: ${USERS['dean'].name} (ID: ${USERS['dean'].id})</option>`);
+                    
+                    select.innerHTML = options.join('');
+                }
+            }
+            
+            onUserChanged();
+        }
+
+        // ─── API Logging Utility ─────────────────────────────────────
+        function logRequest(method, url, requestBody, responseStatus, responseBody) {
+            const container = document.getElementById('logsContainer');
+            const time = new Date().toLocaleTimeString();
+            
+            const logEl = document.createElement('div');
+            logEl.className = `log-entry ${method.toLowerCase()}`;
+            if (responseStatus >= 400) {
+                logEl.classList.add('error');
+            }
+
+            let responseFormatted = responseBody;
+            if (typeof responseBody === 'object') {
+                responseFormatted = JSON.stringify(responseBody, null, 2);
+            }
+
+            logEl.innerHTML = `
+                <div class="log-header">
+                    <span class="log-method">${method}</span>
+                    <span>${time} | Status: ${responseStatus}</span>
+                </div>
+                <div class="log-url">${url}</div>
+                ${requestBody ? `<div class="log-body" style="color: #a1a1aa;">Request: ${JSON.stringify(requestBody, null, 2)}</div>` : ''}
+                <div class="log-body">Response: ${responseFormatted}</div>
+            `;
+
+            container.insertBefore(logEl, container.firstChild);
+        }
+
+        function clearLogs() {
+            document.getElementById('logsContainer').innerHTML = `
+                <div style="color: var(--color-text-muted); font-style: italic;">Console cleared.</div>
+            `;
+        }
+
+        // ─── HTTP wrapper handles automatically updating logs ──────────
+        async function makeRequest(url, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            let status = 200;
+            try {
+                const response = await fetch(url, options);
+                status = response.status;
+                const data = await response.json();
+                logRequest(method, url, body, status, data);
+                
+                // Show notification toast
+                handleNotification(url, method, status, data);
+                
+                return data;
+            } catch (err) {
+                logRequest(method, url, body, 500, { error: err.message });
+                showToast(`Network Error: ${err.message}`, false);
+                return { success: false, message: err.message };
+            }
+        }
+
+        // ─── Statistics loader ───────────────────────────────────────
+        async function loadGlobalStats() {
+            const summary = await makeRequest(`${API_BASE}/api/analytics/summary`);
+            if (summary && summary.success) {
+                const data = summary.data;
+                document.getElementById('statClubs').textContent = data.totalClubs || 0;
+                document.getElementById('statVenues').textContent = data.totalVenues || 0;
+                document.getElementById('statEvents').textContent = data.totalEvents || 0;
+
+                // Populate advanced system analytics
+                document.getElementById('calcBudgetReleased').textContent = data.totalBudgetReleased ? `₹${data.totalBudgetReleased.toLocaleString('en-IN')}` : '₹0';
+                document.getElementById('calcActiveClub').textContent = data.mostActiveClub || 'None';
+                document.getElementById('calcPopularEvent').textContent = data.mostPopularEvent || 'None';
+                document.getElementById('calcRegRate').textContent = data.registrationRate ? `${data.registrationRate.toFixed(1)}%` : '0.0%';
+
+                const venueUtilDiv = document.getElementById('calcVenueUtilization');
+                if (data.venueUtilization && Object.keys(data.venueUtilization).length > 0) {
+                    venueUtilDiv.innerHTML = Object.entries(data.venueUtilization)
+                        .map(([venue, bookings]) => `
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.25rem;">
+                                <span style="font-size: 0.85rem; color: var(--color-text-muted);">🏢 ${venue}</span>
+                                <span style="font-weight: 600; font-size: 0.85rem;">${bookings} event${bookings > 1 ? 's' : ''}</span>
+                            </div>
+                        `).join('');
+                } else {
+                    venueUtilDiv.innerHTML = '<span style="font-size: 0.85rem; color: var(--color-text-muted); font-style: italic;">No bookings found.</span>';
+                }
+            }
+            
+            // Get pending count
+            const facultyPending = await makeRequest(`${API_BASE}/api/events/pending-faculty`);
+            const deanPending = await makeRequest(`${API_BASE}/api/events/pending-dean`);
+            let pendingCount = 0;
+            if (facultyPending && facultyPending.success) pendingCount += facultyPending.data.length;
+            if (deanPending && deanPending.success) pendingCount += deanPending.data.length;
+            
+            document.getElementById('statPending').textContent = pendingCount;
+        }
+
+        // ─── Event list loader ───────────────────────────────────────
+        let loadedEventsList = [];
+        async function loadEvents() {
+            const grid = document.getElementById('eventsGrid');
+            grid.innerHTML = '<div class="loader" style="margin: 2rem auto;"></div>';
+
+            const response = await makeRequest(`${API_BASE}/api/events`);
+            if (response && response.success) {
+                loadedEventsList = response.data;
+                renderEvents(loadedEventsList);
+            } else {
+                grid.innerHTML = '<p style="color: var(--color-danger); text-align: center;">Failed to load events catalog.</p>';
+            }
+        }
+
+        function renderEvents(events) {
+            const grid = document.getElementById('eventsGrid');
+            if (events.length === 0) {
+                grid.innerHTML = '<p style="color: var(--color-text-muted); text-align: center; padding: 2rem;">No events configured in system.</p>';
+                return;
+            }
+
+            grid.innerHTML = events.map(event => {
+                const statusClass = event.status.toLowerCase();
+                const venueName = event.venueName ? event.venueName : 'TBD';
+                
+                let registerButtonHtml = '';
+                if (userRole === 'STUDENT' && event.status === 'APPROVED') {
+                    registerButtonHtml = `<button class="btn btn-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;" onclick="registerForEvent(${event.id})">✍️ Register</button>`;
+                }
+
+                // Subclass details representation
+                let detailsText = '';
+                if (event.eventType === 'WORKSHOP') {
+                    detailsText = `<strong>Max Team Size:</strong> ${event.maxTeamSize || 'N/A'} | <strong>Tools:</strong> ${event.toolsRequired || 'N/A'}`;
+                } else if (event.eventType === 'SEMINAR') {
+                    detailsText = `<strong>Topic Area:</strong> ${event.topicArea || 'N/A'} | <strong>Speakers:</strong> ${event.speakerCount || 'N/A'}`;
+                } else if (event.eventType === 'COMPETITION') {
+                    detailsText = `<strong>Prize Pool:</strong> ₹${event.prizePool || 0} | <strong>Max Teams:</strong> ${event.maxTeams || 'N/A'}`;
+                } else if (event.eventType === 'HACKATHON') {
+                    detailsText = `<strong>Duration:</strong> ${event.durationHours || 0} hrs | <strong>Tech Stack:</strong> ${event.techStack || 'N/A'}`;
+                } else if (event.eventType === 'GUEST_LECTURE') {
+                    detailsText = `<strong>Lecturer:</strong> ${event.lecturerName || 'N/A'}`;
+                } else if (event.eventType === 'CULTURAL') {
+                    detailsText = `<strong>Performance:</strong> ${event.performanceType || 'N/A'}`;
+                }
+
+                return `
+                    <div class="event-card">
+                        <div class="event-header">
+                            <div>
+                                <span class="event-name">${event.name}</span>
+                                <span style="font-size: 0.75rem; background: rgba(255,255,255,0.05); padding: 0.2rem 0.4rem; border-radius: 4px; color: var(--color-secondary); margin-left: 0.5rem; font-weight: 600;">${event.eventType}</span>
+                            </div>
+                            <span class="status-badge ${statusClass}">${event.status.replace(/_/g, ' ')}</span>
+                        </div>
+                        <div class="event-description">${event.description || 'No description provided.'}</div>
+                        <div style="font-size: 0.8rem; color: var(--color-text-muted); border-top: 1px solid var(--border-light); padding-top: 0.5rem;">
+                            ${detailsText}
+                        </div>
+                        <div class="event-meta">
+                            <span class="meta-item">📅 ${event.date}</span>
+                            <span class="meta-item">🕒 ${event.startTime} - ${event.endTime}</span>
+                            <span class="meta-item">📍 Venue: <strong>${venueName}</strong></span>
+                        </div>
+                        ${registerButtonHtml ? `<div class="event-actions">${registerButtonHtml}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Student action: register for event
+        async function registerForEvent(eventId) {
+            const body = { studentId: userId, eventId: eventId };
+            const response = await makeRequest(`${API_BASE}/api/registrations/register`, 'POST', body);
+            if (response && response.success) {
+                loadEvents();
+                renderDashboardContent();
+            }
+        }
+
+        // ─── Notification handlers ──────────────────────────────────
+        async function fetchNotifications() {
+            if (!userId || userRole === 'INFO_CELL') return;
+            
+            const response = await fetch(`${API_BASE}/api/notifications/user/${userId}/unread`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    const count = data.data.length;
+                    const badge = document.getElementById('notificationCount');
+                    badge.textContent = count;
+                    badge.style.display = count > 0 ? 'flex' : 'none';
+                }
+            }
+        }
+
+        async function openNotificationsModal() {
+            const modal = document.getElementById('notificationsModal');
+            modal.style.display = 'flex';
+            
+            const list = document.getElementById('notificationList');
+            list.innerHTML = '<div class="loader" style="margin: 2rem auto;"></div>';
+
+            if (userRole === 'INFO_CELL') {
+                list.innerHTML = '<p style="color: var(--color-text-muted); text-align: center; padding: 1rem;">Info Cell does not receive target user notifications.</p>';
+                return;
+            }
+
+            const response = await makeRequest(`${API_BASE}/api/notifications/user/${userId}`);
+            if (response && response.success) {
+                const notifications = response.data;
+                if (notifications.length === 0) {
+                    list.innerHTML = '<p style="color: var(--color-text-muted); text-align: center; padding: 1rem;">No notifications found.</p>';
+                    return;
+                }
+
+                list.innerHTML = notifications.map(n => `
+                    <div class="notification-item ${!n.read ? 'unread' : ''}" onclick="markNotificationRead(${n.id})">
+                        <div>${n.message}</div>
+                        <div class="time">Received for Event ID: ${n.eventId}</div>
+                    </div>
+                `).join('');
+            } else {
+                list.innerHTML = '<p style="color: var(--color-danger); text-align: center; padding: 1rem;">Failed to load notifications.</p>';
+            }
+        }
+
+        function closeNotificationsModal(event) {
+            document.getElementById('notificationsModal').style.display = 'none';
+        }
+
+        async function markNotificationRead(id) {
+            const response = await makeRequest(`${API_BASE}/api/notifications/${id}/read`, 'PUT');
+            if (response && response.success) {
+                openNotificationsModal(); // refresh list
+                fetchNotifications();     // refresh count badge
+            }
+        }
+
+        // ─── User Switcher Dashboard Rendering ───────────────────────
+        function onUserChanged() {
+            const select = document.getElementById('userSelect');
+            const key = select.value;
+            currentUser = USERS[key];
+            userRole = currentUser.role;
+            userId = currentUser.id;
+
+            // Update Header profile card
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileRoleMeta').textContent = currentUser.details;
+            
+            const badge = document.getElementById('profileRoleTag');
+            badge.className = `role-tag ${userRole.toLowerCase()}`;
+            badge.textContent = userRole.replace(/_/g, ' ');
+
+            fetchNotifications();
+            renderDashboardContent();
+            loadEvents(); // Reload events catalog
+        }
+
+        function renderDashboardContent() {
+            const container = document.getElementById('dashboardDynamicContent');
+            
+            switch (userRole) {
+                case 'STUDENT':
+                    renderStudentDashboard(container);
+                    break;
+                case 'CLUB_HEAD':
+                    renderClubHeadDashboard(container);
+                    break;
+                case 'FACULTY_HEAD':
+                    renderFacultyHeadDashboard(container);
+                    break;
+                case 'INFO_CELL':
+                    renderInfoCellDashboard(container);
+                    break;
+                case 'DEAN':
+                    renderDeanDashboard(container);
+                    break;
+            }
+        }
+
+        // ─── STUDENT DASHBOARD ───────────────────────────────────────
+        async function renderStudentDashboard(container) {
+            container.innerHTML = `
+                <div style="margin-top: 1rem;">
+                    <h4>My Registrations</h4>
+                    <div id="studentRegList" style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div class="loader" style="margin: 1rem auto; display: block;"></div>
+                    </div>
+                </div>
+            `;
+            
+            const response = await makeRequest(`${API_BASE}/api/registrations/student/${userId}`);
+            const listDiv = document.getElementById('studentRegList');
+            if (response && response.success) {
+                const regs = response.data;
+                if (regs.length === 0) {
+                    listDiv.innerHTML = '<p style="font-size: 0.85rem; color: var(--color-text-muted);">You have not registered for any events yet.</p>';
+                    return;
+                }
+                listDiv.innerHTML = regs.map(r => `
+                    <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 0.75rem 1rem; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.9rem;">${r.eventName}</div>
+                            <div style="font-size: 0.75rem; color: var(--color-text-muted);">Registered on: ${r.registeredAt ? new Date(r.registeredAt).toLocaleString() : 'N/A'}</div>
+                        </div>
+                        <span class="status-badge approved">Registered</span>
+                    </div>
+                `).join('');
+            } else {
+                listDiv.innerHTML = '<p style="color: var(--color-danger); font-size: 0.85rem;">Failed to fetch registrations.</p>';
+            }
+        }
+
+        // ─── CLUB HEAD DASHBOARD ─────────────────────────────────────
+        function renderClubHeadDashboard(container) {
+            container.innerHTML = `
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchFormTab('create-event-tab')">➕ Create Event Request</button>
+                    <button class="tab-btn" onclick="switchFormTab('my-requests-tab'); loadClubHeadEvents();">📋 My Event Requests</button>
+                </div>
+
+                <div id="create-event-tab" class="tab-content active">
+                    <form id="createEventForm" onsubmit="submitEventRequest(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="eventName">Event Name *</label>
+                                <input type="text" id="eventName" required placeholder="Spring coding sprint">
+                            </div>
+                            <div class="form-group">
+                                <label for="eventType">Event Type *</label>
+                                <select id="eventType" class="form-control" onchange="toggleEventSpecificFields()">
+                                    <option value="WORKSHOP">Workshop</option>
+                                    <option value="SEMINAR">Seminar</option>
+                                    <option value="COMPETITION">Competition</option>
+                                    <option value="HACKATHON">Hackathon</option>
+                                    <option value="GUEST_LECTURE">Guest Lecture</option>
+                                    <option value="CULTURAL">Cultural Event</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="eventDesc">Description</label>
+                            <textarea id="eventDesc" rows="3" placeholder="Enter details about the event..."></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="eventDate">Date *</label>
+                                <input type="date" id="eventDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="reqVenueId">Requested Venue *</label>
+                                <select id="reqVenueId" class="form-control">
+                                    <option value="">Loading venues...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="startTime">Start Time *</label>
+                                <input type="time" id="startTime" required value="10:00">
+                            </div>
+                            <div class="form-group">
+                                <label for="endTime">End Time *</label>
+                                <input type="time" id="endTime" required value="13:00">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expectedParticipants">Expected Participants *</label>
+                                <input type="number" id="expectedParticipants" required value="50" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="chiefGuestRequired">Chief Guest Required?</label>
+                                <select id="chiefGuestRequired" class="form-control">
+                                    <option value="false">No</option>
+                                    <option value="true">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic event fields wrapper -->
+                        <div id="eventSpecificFields" style="background: rgba(255,255,255,0.01); border: 1px dashed var(--border-light); padding: 1rem; border-radius: 6px; margin-bottom: 1.25rem;">
+                        </div>
+
+                        <!-- Budget fields -->
+                        <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--color-secondary);">💰 Budget Estimation Breakdown</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="foodCost">Food & Catering</label>
+                                <input type="number" id="foodCost" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="decorationCost">Decoration</label>
+                                <input type="number" id="decorationCost" value="0" min="0">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="guestHonorarium">Guest Honorarium</label>
+                                <input type="number" id="guestHonorarium" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="printingCost">Printing & Banners</label>
+                                <input type="number" id="printingCost" value="0" min="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="miscellaneousCost">Miscellaneous Operations</label>
+                            <input type="number" id="miscellaneousCost" value="0" min="0">
+                        </div>
+
+                        <button type="submit" class="btn">🚀 Submit Proposal</button>
+                    </form>
+                </div>
+
+                <div id="my-requests-tab" class="tab-content">
+                    <div id="clubHeadEventsList" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <p style="color: var(--color-text-muted); font-size: 0.85rem;">Loading my events...</p>
+                    </div>
+                </div>
+            `;
+            
+            toggleEventSpecificFields();
+            loadVenuesForDropdown();
+            checkForVenueClashes();
+        }
+
+        async function checkForVenueClashes() {
+            if (!userId) return;
+            const response = await makeRequest(`${API_BASE}/api/events/my-events?clubHeadId=${userId}`);
+            if (response && response.success) {
+                const events = response.data;
+                const clashedEvents = events.filter(e => e.status === 'VENUE_REJECTED');
+                if (clashedEvents.length > 0) {
+                    const names = clashedEvents.map(e => `'${e.name}'`).join(', ');
+                    showToast(`⚠️ Venue clash detected for event(s): ${names}. Please select another venue!`, false);
+                }
+            }
+        }
+
+        function switchFormTab(tabId) {
+            document.querySelectorAll('#page-dashboard .tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#page-dashboard .tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function toggleEventSpecificFields() {
+            const type = document.getElementById('eventType').value;
+            const container = document.getElementById('eventSpecificFields');
+            
+            if (type === 'WORKSHOP') {
+                container.innerHTML = `
+                    <div class="form-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="maxTeamSize">Max Team Size</label>
+                            <input type="number" id="maxTeamSize" value="1" min="1">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="toolsRequired">Required Tools</label>
+                            <input type="text" id="toolsRequired" placeholder="Laptops, IntelliJ IDEA">
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'SEMINAR') {
+                container.innerHTML = `
+                    <div class="form-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="topicArea">Topic/Subject Area</label>
+                            <input type="text" id="topicArea" placeholder="Artificial Intelligence in Medicine">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="speakerCount">Total Speakers</label>
+                            <input type="number" id="speakerCount" value="1" min="1">
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'COMPETITION') {
+                container.innerHTML = `
+                    <div class="form-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="prizePool">Total Prize Pool ($)</label>
+                            <input type="number" id="prizePool" value="1000" min="0">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="maxTeams">Max Competing Teams</label>
+                            <input type="number" id="maxTeams" value="20" min="2">
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'HACKATHON') {
+                container.innerHTML = `
+                    <div class="form-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="durationHours">Duration (Hours)</label>
+                            <input type="number" id="durationHours" value="24" min="1">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="techStack">Allowed Tech Stack</label>
+                            <input type="text" id="techStack" placeholder="Java, Python, Javascript">
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'GUEST_LECTURE') {
+                container.innerHTML = `
+                    <div class="form-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="lecturerName">Guest Lecturer Name</label>
+                            <input type="text" id="lecturerName" placeholder="Dr. Jane Doe">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="lecturerBio">Brief Biography</label>
+                            <input type="text" id="lecturerBio" placeholder="Senior Research Scientist">
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'CULTURAL') {
+                container.innerHTML = `
+                    <div class="form-row">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="performanceType">Performance Type</label>
+                            <input type="text" id="performanceType" placeholder="Classical Dance, Rock Concert">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="equipmentNeeded">Special Audio/Visual Needs</label>
+                            <input type="text" id="equipmentNeeded" placeholder="Mics, Stage Lighting">
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function submitEventRequest(event) {
+            event.preventDefault();
+            
+            const payload = {
+                eventName: document.getElementById('eventName').value,
+                description: document.getElementById('eventDesc').value,
+                date: document.getElementById('eventDate').value,
+                startTime: document.getElementById('startTime').value + ':00',
+                endTime: document.getElementById('endTime').value + ':00',
+                eventType: document.getElementById('eventType').value,
+                requestedVenueId: parseInt(document.getElementById('reqVenueId').value),
+                expectedParticipants: parseInt(document.getElementById('expectedParticipants').value),
+                chiefGuestRequired: document.getElementById('chiefGuestRequired').value === 'true',
+                clubId: currentUser.clubId || 1, // Dynamic clubId
+                clubHeadId: userId,
+                foodCost: parseFloat(document.getElementById('foodCost').value) || 0.0,
+                decorationCost: parseFloat(document.getElementById('decorationCost').value) || 0.0,
+                guestHonorarium: parseFloat(document.getElementById('guestHonorarium').value) || 0.0,
+                printingCost: parseFloat(document.getElementById('printingCost').value) || 0.0,
+                miscellaneousCost: parseFloat(document.getElementById('miscellaneousCost').value) || 0.0
+            };
+
+            const type = payload.eventType;
+            if (type === 'WORKSHOP') {
+                payload.maxTeamSize = parseInt(document.getElementById('maxTeamSize').value) || 1;
+                payload.toolsRequired = document.getElementById('toolsRequired').value;
+            } else if (type === 'SEMINAR') {
+                payload.topicArea = document.getElementById('topicArea').value;
+                payload.speakerCount = parseInt(document.getElementById('speakerCount').value) || 1;
+            } else if (type === 'COMPETITION') {
+                payload.prizePool = parseFloat(document.getElementById('prizePool').value) || 0.0;
+                payload.maxTeams = parseInt(document.getElementById('maxTeams').value) || 10;
+            } else if (type === 'HACKATHON') {
+                payload.durationHours = parseInt(document.getElementById('durationHours').value) || 24;
+                payload.techStack = document.getElementById('techStack').value;
+            } else if (type === 'GUEST_LECTURE') {
+                payload.lecturerName = document.getElementById('lecturerName').value;
+                payload.lecturerBio = document.getElementById('lecturerBio').value;
+            } else if (type === 'CULTURAL') {
+                payload.performanceType = document.getElementById('performanceType').value;
+                payload.equipmentNeeded = document.getElementById('equipmentNeeded').value;
+            }
+
+            const response = await makeRequest(`${API_BASE}/api/events/create`, 'POST', payload);
+            if (response && response.success) {
+                document.getElementById('createEventForm').reset();
+                onUserChanged(); 
+                loadHelperData(); // Update tester helpers in background
+            }
+        }
+
+        async function loadVenuesForDropdown() {
+            const selectEl = document.getElementById('reqVenueId');
+            if (!selectEl) return;
+            selectEl.innerHTML = '<option value="">Loading venues...</option>';
+            
+            const response = await makeRequest(`${API_BASE}/api/venues`);
+            if (response && response.success) {
+                selectEl.innerHTML = response.data.map(v => 
+                    `<option value="${v.id}">${v.name} (Capacity: ${v.capacity})</option>`
+                ).join('');
+            } else {
+                selectEl.innerHTML = '<option value="">Error loading venues</option>';
+            }
+        }
+
+        async function loadClubHeadEvents() {
+            const listDiv = document.getElementById('clubHeadEventsList');
+            listDiv.innerHTML = '<div class="loader" style="margin: 1rem auto; display: block;"></div>';
+            
+            const response = await makeRequest(`${API_BASE}/api/events/my-events?clubHeadId=${userId}`);
+            if (response && response.success) {
+                const events = response.data;
+                if (events.length === 0) {
+                    listDiv.innerHTML = '<p style="font-size: 0.85rem; color: var(--color-text-muted);">You have not created any event proposals yet.</p>';
+                    return;
+                }
+
+                listDiv.innerHTML = events.map(e => {
+                    const statusClass = e.status.toLowerCase();
+                    const warningHtml = e.status === 'VENUE_REJECTED'
+                        ? `<div style="color: var(--color-text-muted); font-size: 0.8rem; margin-top: 0.5rem; font-weight: 600; border: 1px solid var(--border-light); padding: 0.4rem; border-radius: 4px;">⚠️ Venue clash! Please submit a new request or select another venue.</div>`
+                        : '';
+                    return `
+                        <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 1rem; border-radius: 6px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <span style="font-weight: 600;">${e.name}</span>
+                                <span class="status-badge ${statusClass}">${e.status.replace(/_/g, ' ')}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--color-text-muted);">
+                                📅 ${e.date} | 📍 Venue ID: ${e.venueId || 'TBD'}
+                            </div>
+                            ${warningHtml}
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                listDiv.innerHTML = '<p style="color: var(--color-danger); font-size: 0.85rem;">Failed to fetch club events.</p>';
+            }
+        }
+
+        // ─── FACULTY HEAD DASHBOARD ──────────────────────────────────
+        async function renderFacultyHeadDashboard(container) {
+            container.innerHTML = `
+                <div>
+                    <h4>Pending My Approval</h4>
+                    <div id="facultyPendingList" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div class="loader" style="margin: 1rem auto; display: block;"></div>
+                    </div>
+                </div>
+            `;
+
+            const response = await makeRequest(`${API_BASE}/api/events/pending-faculty`);
+            const listDiv = document.getElementById('facultyPendingList');
+            
+            if (response && response.success) {
+                const pending = response.data;
+                if (pending.length === 0) {
+                    listDiv.innerHTML = '<p style="font-size: 0.85rem; color: var(--color-text-muted);">No club proposals pending your approval at this time.</p>';
+                    return;
+                }
+
+                listDiv.innerHTML = pending.map(e => `
+                    <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 1.25rem; border-radius: 6px; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-weight: 600; font-size: 1rem;">${e.name}</span>
+                            <span class="status-badge pending_faculty_approval">Faculty Review</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--color-text-muted);">${e.description || 'No description.'}</div>
+                        <div style="font-size: 0.8rem; color: var(--color-text-muted);">
+                            📅 Date: ${e.date} | 🕒 Slot: ${e.startTime} - ${e.endTime} | 👥 Expected: ${e.expectedParticipants}
+                        </div>
+                        
+                        <div class="form-group" style="margin-top: 0.5rem; margin-bottom: 0;">
+                            <label>Approval/Rejection Remarks</label>
+                            <input type="text" id="facultyRemarks_${e.id}" placeholder="e.g. Approved. Proceed with venue checks." style="padding: 0.5rem 0.75rem;">
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <button class="btn btn-danger" style="padding: 0.4rem 1rem; font-size: 0.8rem;" onclick="facultyReject(${e.id})">❌ Reject</button>
+                            <button class="btn btn-success" style="padding: 0.4rem 1rem; font-size: 0.8rem;" onclick="facultyApprove(${e.id})">✅ Approve</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                listDiv.innerHTML = '<p style="color: var(--color-danger); font-size: 0.85rem;">Failed to fetch pending requests.</p>';
+            }
+        }
+
+        async function facultyApprove(eventId) {
+            const remarks = document.getElementById(`facultyRemarks_${eventId}`).value;
+            const response = await makeRequest(`${API_BASE}/api/events/faculty-approve/${eventId}?facultyId=${userId}&remarks=${encodeURIComponent(remarks)}`, 'POST');
+            if (response && response.success) {
+                onUserChanged();
+                loadGlobalStats();
+                loadHelperData();
+            }
+        }
+
+        async function facultyReject(eventId) {
+            const remarks = document.getElementById(`facultyRemarks_${eventId}`).value;
+            const response = await makeRequest(`${API_BASE}/api/events/faculty-reject/${eventId}?facultyId=${userId}&remarks=${encodeURIComponent(remarks)}`, 'POST');
+            if (response && response.success) {
+                onUserChanged();
+                loadGlobalStats();
+                loadHelperData();
+            }
+        }
+
+        // ─── INFO CELL (VENUE MANAGEMENT) DASHBOARD ──────────────────
+        async function renderInfoCellDashboard(container) {
+            container.innerHTML = `
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchFormTab('venue-alloc-tab'); loadInfoCellPending();">📍 Venue Allocations</button>
+                    <button class="tab-btn" onclick="switchFormTab('all-venues-tab'); loadAllVenues();">🏢 Catalog of Venues</button>
+                </div>
+
+                <div id="venue-alloc-tab" class="tab-content active">
+                    <div id="infoCellPendingList" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div class="loader" style="margin: 1rem auto; display: block;"></div>
+                    </div>
+                </div>
+
+                <div id="all-venues-tab" class="tab-content">
+                    <div id="allVenuesList" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <div class="loader" style="margin: 1rem auto; display: block;"></div>
+                    </div>
+                </div>
+            `;
+
+            loadInfoCellPending();
+        }
+
+        async function loadInfoCellPending() {
+            const listDiv = document.getElementById('infoCellPendingList');
+            listDiv.innerHTML = '<div class="loader" style="margin: 1rem auto; display: block;"></div>';
+            
+            const response = await makeRequest(`${API_BASE}/api/events`);
+            if (response && response.success) {
+                const pending = response.data.filter(e => e.status === 'PENDING_INFO_CELL');
+                if (pending.length === 0) {
+                    listDiv.innerHTML = '<p style="font-size: 0.85rem; color: var(--color-text-muted);">No events pending venue allocation.</p>';
+                    return;
+                }
+
+                listDiv.innerHTML = pending.map(e => `
+                    <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 1.25rem; border-radius: 6px; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-weight: 600; font-size: 1rem;">${e.name}</span>
+                            <span class="status-badge pending_info_cell">Venue Allocation</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--color-text-muted);">
+                            📅 Date: ${e.date} | 🕒 Slot: ${e.startTime} - ${e.endTime} | 👥 Expected: ${e.expectedParticipants}
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem; align-items: center; background: #000000; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-light);">
+                            <div class="form-group" style="margin-bottom: 0; flex-grow: 1;">
+                                <label style="margin-bottom: 0.25rem; font-size: 0.75rem;">Allocation Strategy</label>
+                                <select id="allocStrategy_${e.id}" class="form-control" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;">
+                                    <option value="AUTO">AUTO (Optimal capacity check)</option>
+                                    <option value="PRIORITY">PRIORITY (AC/features & capacity)</option>
+                                    <option value="MANUAL">MANUAL (Lists all conflict-free options)</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; margin-top: 1.1rem; font-size: 0.85rem;" onclick="suggestVenues(${e.id})">🔍 Query Options</button>
+                        </div>
+
+                        <!-- Container for dynamic query suggestions -->
+                        <div id="suggestions_${e.id}" style="display: none; background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 0.75rem; border-radius: 6px; font-size: 0.85rem;">
+                        </div>
+
+                        <div class="form-row" style="margin-top: 0.25rem;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Assign Venue ID</label>
+                                <input type="number" id="assignVenueId_${e.id}" placeholder="e.g. 3" style="padding: 0.5rem 0.75rem;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Allocation Remarks</label>
+                                <input type="text" id="venueRemarks_${e.id}" placeholder="Looks optimal" style="padding: 0.5rem 0.75rem;">
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem;">
+                            <button class="btn btn-danger" style="padding: 0.4rem 1rem; font-size: 0.85rem;" onclick="venueReject(${e.id})">❌ Deny/Reject</button>
+                            <button class="btn btn-success" style="padding: 0.4rem 1rem; font-size: 0.85rem;" onclick="venueApprove(${e.id})">✅ Approve Venue</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                listDiv.innerHTML = '<p style="color: var(--color-danger); font-size: 0.85rem;">Failed to fetch pending requests.</p>';
+            }
+        }
+
+        async function suggestVenues(eventId) {
+            const strategy = document.getElementById(`allocStrategy_${eventId}`).value;
+            const container = document.getElementById(`suggestions_${eventId}`);
+            container.style.display = 'block';
+            container.innerHTML = '<div class="loader" style="margin: 0.5rem auto; display: block;"></div>';
+
+            const response = await makeRequest(`${API_BASE}/api/venues/check/${eventId}?strategy=${strategy}`, 'POST');
+            if (response && response.success) {
+                const venues = response.data;
+                if (venues.length === 0) {
+                    container.innerHTML = '<div style="color: var(--color-danger);">No suitable venues found with this strategy.</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--color-text-main);">Recommended Options:</div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        ${venues.map(v => `
+                            <div style="cursor: pointer; padding: 0.35rem 0.5rem; background: rgba(255,255,255,0.02); border-radius: 4px; display: flex; justify-content: space-between; border: 1px solid var(--border-light);" onclick="document.getElementById('assignVenueId_${eventId}').value = ${v.id}">
+                                <span>🏢 ${v.name} (ID: ${v.id}) - Cap: ${v.capacity}</span>
+                                <span style="color: var(--color-text-muted); font-size: 0.75rem;">AC: ${v.hasAC ? 'Yes' : 'No'} | Proj: ${v.hasProjector ? 'Yes' : 'No'}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `<div style="color: var(--color-danger);">Query failed: ${response.message}</div>`;
+            }
+        }
+
+        async function venueApprove(eventId) {
+            const vIdInput = document.getElementById(`assignVenueId_${eventId}`).value;
+            const remarks = document.getElementById(`venueRemarks_${eventId}`).value;
+
+            if (!vIdInput) {
+                showToast('Please enter or select a Venue ID to assign.', false);
+                return;
+            }
+
+            const body = {
+                venueId: parseInt(vIdInput),
+                remarks: remarks || 'Venue allocation verified by Info Cell'
+            };
+
+            const response = await makeRequest(`${API_BASE}/api/venues/approve/${eventId}`, 'POST', body);
+            if (response && response.success) {
+                onUserChanged();
+                loadGlobalStats();
+                loadHelperData();
+            }
+        }
+
+        async function venueReject(eventId) {
+            const remarks = document.getElementById(`venueRemarks_${eventId}`).value;
+            const response = await makeRequest(`${API_BASE}/api/venues/reject/${eventId}?remarks=${encodeURIComponent(remarks)}`, 'POST');
+            if (response && response.success) {
+                onUserChanged();
+                loadGlobalStats();
+                loadHelperData();
+            }
+        }
+
+        async function loadAllVenues() {
+            const container = document.getElementById('allVenuesList');
+            container.innerHTML = '<div class="loader" style="margin: 1rem auto; display: block;"></div>';
+
+            const response = await makeRequest(`${API_BASE}/api/venues`);
+            if (response && response.success) {
+                container.innerHTML = response.data.map(v => `
+                    <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 0.75rem; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600;">🏢 ${v.name} (ID: ${v.id})</div>
+                            <div style="font-size: 0.75rem; color: var(--color-text-muted);">📍 ${v.location || 'Central Campus'}</div>
+                        </div>
+                        <div style="text-align: right; font-size: 0.8rem;">
+                            <div>Capacity: <strong>${v.capacity}</strong></div>
+                            <div style="color: var(--color-text-muted); font-size: 0.7rem;">AC: ${v.hasAC?'Yes':'No'} | Proj: ${v.hasProjector?'Yes':'No'} | Board: ${v.hasWhiteboard?'Yes':'No'}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<p style="color: var(--color-danger);">Failed to load venue list.</p>';
+            }
+        }
+
+        // ─── DEAN DASHBOARD ──────────────────────────────────────────
+        async function renderDeanDashboard(container) {
+            container.innerHTML = `
+                <div>
+                    <h4>Pending Dean Sign-Off & Budget Release</h4>
+                    <div id="deanPendingList" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div class="loader" style="margin: 1rem auto; display: block;"></div>
+                    </div>
+                </div>
+            `;
+
+            const response = await makeRequest(`${API_BASE}/api/events/pending-dean`);
+            const listDiv = document.getElementById('deanPendingList');
+            
+            if (response && response.success) {
+                const pending = response.data;
+                if (pending.length === 0) {
+                    listDiv.innerHTML = '<p style="font-size: 0.85rem; color: var(--color-text-muted);">No events pending final Dean sign-off.</p>';
+                    return;
+                }
+
+                listDiv.innerHTML = pending.map(e => `
+                    <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 1.25rem; border-radius: 6px; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-weight: 600; font-size: 1.05rem;">${e.name}</span>
+                            <span class="status-badge pending_dean_approval">Dean Review</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--color-text-muted);">${e.description || 'No description.'}</div>
+                        
+                        <div style="font-size: 0.8rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-light); padding: 0.75rem; border-radius: 6px; color: var(--color-text-main);">
+                            <strong>Requested Budget Breakdown:</strong>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; margin-top: 0.25rem; color: var(--color-text-muted); font-size: 0.75rem;">
+                                <span>Catering/Food: ₹${e.foodCost || 0}</span>
+                                <span>Decoration: ₹${e.decorationCost || 0}</span>
+                                <span>Guest Honorarium: ₹${e.guestHonorarium || 0}</span>
+                                <span>Printing/Banners: ₹${e.printingCost || 0}</span>
+                                <span>Miscellaneous: ₹${e.miscellaneousCost || 0}</span>
+                            </div>
+                            <div style="margin-top: 0.5rem; font-weight: bold; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.25rem;">
+                                Total Budget to Release: ₹${e.totalBudget || 0}
+                            </div>
+                        </div>
+
+                        <div style="font-size: 0.8rem; color: var(--color-text-muted);">
+                            📅 Date: ${e.date} | 📍 Allocated Venue ID: ${e.venueId}
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Dean Remarks</label>
+                            <input type="text" id="deanRemarks_${e.id}" placeholder="e.g. Budget approved. Proceed safely." style="padding: 0.5rem 0.75rem;">
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <button class="btn btn-danger" style="padding: 0.4rem 1rem; font-size: 0.85rem;" onclick="deanReject(${e.id})">❌ Reject Proposal</button>
+                            <button class="btn btn-success" style="padding: 0.4rem 1rem; font-size: 0.85rem;" onclick="deanApprove(${e.id})">✅ Approve & Release Funds</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                listDiv.innerHTML = '<p style="color: var(--color-danger); font-size: 0.85rem;">Failed to fetch pending requests.</p>';
+            }
+        }
+
+        async function deanApprove(eventId) {
+            const remarks = document.getElementById(`deanRemarks_${eventId}`).value;
+            const response = await makeRequest(`${API_BASE}/api/events/dean-approve/${eventId}?remarks=${encodeURIComponent(remarks)}`, 'POST');
+            if (response && response.success) {
+                onUserChanged();
+                loadGlobalStats();
+                loadHelperData();
+            }
+        }
+
+        async function deanReject(eventId) {
+            const remarks = document.getElementById(`deanRemarks_${eventId}`).value;
+            const response = await makeRequest(`${API_BASE}/api/events/dean-reject/${eventId}?remarks=${encodeURIComponent(remarks)}`, 'POST');
+            if (response && response.success) {
+                onUserChanged();
+                loadGlobalStats();
+                loadHelperData();
+            }
+        }
+
+
+        // ─── API ROUTE TESTER VIEW LOGIC ─────────────────────────────
+        let selectedEndpointIndex = null;
+
+        function initTester() {
+            const categoriesDiv = document.getElementById('testerCategories');
+            categoriesDiv.innerHTML = '';
+            
+            // Group endpoints by category
+            const grouped = {};
+            ENDPOINTS.forEach((ep, idx) => {
+                if (!grouped[ep.category]) {
+                    grouped[ep.category] = [];
+                }
+                grouped[ep.category].push({ ep, idx });
+            });
+            
+            for (const [cat, items] of Object.entries(grouped)) {
+                const catTitle = document.createElement('div');
+                catTitle.className = 'tester-cat-title';
+                catTitle.textContent = cat;
+                categoriesDiv.appendChild(catTitle);
+                
+                items.forEach(({ ep, idx }) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'tester-endpoint-btn';
+                    btn.id = `tester-ep-btn-${idx}`;
+                    btn.onclick = () => selectEndpoint(idx);
+                    
+                    const methodClass = ep.method.toLowerCase();
+                    btn.innerHTML = `
+                        <span class="method-badge ${methodClass}">${ep.method}</span>
+                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-grow: 1;">${ep.name}</span>
+                    `;
+                    categoriesDiv.appendChild(btn);
+                });
+            }
+        }
+
+        function selectEndpoint(index) {
+            selectedEndpointIndex = index;
+            const ep = ENDPOINTS[index];
+            
+            // Update active class on sidebar buttons
+            document.querySelectorAll('.tester-endpoint-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`tester-ep-btn-${index}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            
+            // Update descriptions
+            document.getElementById('testerDescription').textContent = ep.description;
+            document.getElementById('testerTitle').textContent = ep.name;
+            
+            const methodBadge = document.getElementById('testerMethodBadge');
+            methodBadge.textContent = ep.method;
+            methodBadge.className = `status-badge method-badge ${ep.method.toLowerCase()}`;
+            methodBadge.style.display = 'inline-block';
+            
+            document.getElementById('testerUrlPath').textContent = ep.path;
+            document.getElementById('testerFormContent').style.display = 'block';
+            
+            // Build parameters
+            const paramsContainer = document.getElementById('testerParamsContainer');
+            paramsContainer.innerHTML = '';
+            
+            if (ep.params.length === 0) {
+                paramsContainer.innerHTML = '<div style="font-size: 0.85rem; color: var(--color-text-muted); font-style: italic;">No parameters required for this endpoint.</div>';
+            } else {
+                ep.params.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'form-group';
+                    div.style.marginBottom = '0.75rem';
+                    
+                    const isRequiredText = p.required ? ' *' : '';
+                    const valueAttr = p.defaultValue !== undefined ? `value="${p.defaultValue}"` : '';
+                    
+                    div.innerHTML = `
+                        <label for="param_${p.name}">${p.name} (${p.type === 'path' ? 'Path Variable' : 'Query Parameter'})${isRequiredText}</label>
+                        <input type="text" id="param_${p.name}" ${valueAttr} placeholder="${p.placeholder || ''}" ${p.required ? 'required' : ''}>
+                    `;
+                    paramsContainer.appendChild(div);
+                });
+            }
+            
+            // Show request body textarea if needed
+            const bodyGroup = document.getElementById('testerBodyGroup');
+            const bodyTextarea = document.getElementById('testerRequestBody');
+            if (ep.method === 'POST' || ep.method === 'PUT') {
+                bodyGroup.style.display = 'block';
+                bodyTextarea.value = ep.body ? JSON.stringify(ep.body, null, 2) : '{}';
+            } else {
+                bodyGroup.style.display = 'none';
+                bodyTextarea.value = '';
+            }
+            
+            // Hide response panel until requested
+            document.getElementById('testerResponsePanel').style.display = 'none';
+        }
+
+        async function loadHelperData() {
+            try {
+                // Fetch seeded users list
+                const resUsers = await fetch(`${API_BASE}/api/users`);
+                if (resUsers.ok) {
+                    const data = await resUsers.json();
+                    if (data.success) activeUsersList = data.data;
+                }
+                
+                // Fetch seeded venues list
+                const resVenues = await fetch(`${API_BASE}/api/venues`);
+                if (resVenues.ok) {
+                    const data = await resVenues.json();
+                    if (data.success) activeVenuesList = data.data;
+                }
+
+                // Fetch current events catalog
+                const resEvents = await fetch(`${API_BASE}/api/events`);
+                if (resEvents.ok) {
+                    const data = await resEvents.json();
+                    if (data.success) activeEventsList = data.data;
+                }
+                
+                updateHelperSelects();
+            } catch (e) {
+                console.error("Failed to load helper data", e);
+            }
+        }
+
+        function updateHelperSelects() {
+            const userSel = document.getElementById('helperUserSelect');
+            const eventSel = document.getElementById('helperEventSelect');
+            const venueSel = document.getElementById('helperVenueSelect');
+            
+            if (userSel) {
+                userSel.innerHTML = '<option value="">-- Select User --</option>' + 
+                    activeUsersList.map(u => `<option value="${u.id}">${u.name} (Role: ${u.role})</option>`).join('');
+            }
+            if (venueSel) {
+                venueSel.innerHTML = '<option value="">-- Select Venue --</option>' + 
+                    activeVenuesList.map(v => `<option value="${v.id}">${v.name} (ID: ${v.id})</option>`).join('');
+            }
+            if (eventSel) {
+                eventSel.innerHTML = '<option value="">-- Select Event --</option>' + 
+                    activeEventsList.map(e => `<option value="${e.id}">${e.name} (ID: ${e.id})</option>`).join('');
+            }
+        }
+
+        function fillHelperId(type) {
+            let selectId;
+            if (type === 'user') {
+                selectId = 'helperUserSelect';
+                const val = document.getElementById(selectId).value;
+                if (!val) return;
+                ['userId', 'facultyId', 'studentId', 'clubHeadId', 'id'].forEach(name => {
+                    const el = document.getElementById(`param_${name}`);
+                    if (el) el.value = val;
+                });
+            } else if (type === 'event') {
+                selectId = 'helperEventSelect';
+                const val = document.getElementById(selectId).value;
+                if (!val) return;
+                ['eventId', 'id'].forEach(name => {
+                    const el = document.getElementById(`param_${name}`);
+                    if (el) el.value = val;
+                });
+            } else if (type === 'venue') {
+                selectId = 'helperVenueSelect';
+                const val = document.getElementById(selectId).value;
+                if (!val) return;
+                ['venueId', 'clubId', 'id'].forEach(name => {
+                    const el = document.getElementById(`param_${name}`);
+                    if (el) el.value = val;
+                });
+            }
+        }
+
+        async function sendTesterRequest() {
+            if (selectedEndpointIndex === null) return;
+            const ep = ENDPOINTS[selectedEndpointIndex];
+            
+            const startTime = performance.now();
+            
+            // 1. Construct final URL Path & Query Params
+            let finalUrlPath = ep.path;
+            const queryParams = [];
+            let validationPassed = true;
+            
+            ep.params.forEach(p => {
+                const inputEl = document.getElementById(`param_${p.name}`);
+                if (!inputEl) return;
+                const val = inputEl.value.trim();
+                
+                if (p.required && !val) {
+                    showToast(`Parameter "${p.name}" is required.`, false);
+                    validationPassed = false;
+                    return;
+                }
+                
+                if (p.type === 'path') {
+                    finalUrlPath = finalUrlPath.replace(`{${p.name}}`, encodeURIComponent(val));
+                } else if (p.type === 'query' && val) {
+                    queryParams.push(`${p.name}=${encodeURIComponent(val)}`);
+                }
+            });
+            
+            if (!validationPassed) return;
+            
+            let finalUrl = `${API_BASE}${finalUrlPath}`;
+            if (queryParams.length > 0) {
+                finalUrl += `?${queryParams.join('&')}`;
+            }
+            
+            // 2. Capture Request Body JSON
+            let requestBody = null;
+            if (ep.method === 'POST' || ep.method === 'PUT') {
+                const bodyStr = document.getElementById('testerRequestBody').value.trim();
+                if (bodyStr) {
+                    try {
+                        requestBody = JSON.parse(bodyStr);
+                    } catch (e) {
+                        showToast('Invalid JSON in Request Body.', false);
+                        return;
+                    }
+                }
+            }
+            
+            // Show loading state in Response View
+            const responsePanel = document.getElementById('testerResponsePanel');
+            const responseBodyPre = document.getElementById('testerResponseBody');
+            const responseStatusBadge = document.getElementById('testerResponseStatus');
+            const responseTimeSpan = document.getElementById('testerResponseTime');
+            
+            responsePanel.style.display = 'block';
+            responseBodyPre.innerHTML = '<div class="loader" style="margin: 1rem auto; display: block;"></div>';
+            responseStatusBadge.textContent = 'PENDING';
+            responseStatusBadge.className = 'status-badge pending_info_cell';
+            responseTimeSpan.textContent = '';
+            
+            // 3. Dispatch the request
+            const options = {
+                method: ep.method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (requestBody) {
+                options.body = JSON.stringify(requestBody);
+            }
+            
+            let responseStatus = 200;
+            let responseData = null;
+            
+            try {
+                const response = await fetch(finalUrl, options);
+                responseStatus = response.status;
+                responseData = await response.json();
+                
+                // Add entry to the main Dashboard Console Log Terminal as well
+                logRequest(ep.method, finalUrl, requestBody, responseStatus, responseData);
+                handleNotification(finalUrl, ep.method, responseStatus, responseData);
+            } catch (err) {
+                responseStatus = 500;
+                responseData = { success: false, error: err.message };
+                logRequest(ep.method, finalUrl, requestBody, 500, responseData);
+                handleNotification(finalUrl, ep.method, 500, responseData);
+            }
+            
+            const endTime = performance.now();
+            const duration = Math.round(endTime - startTime);
+            
+            // 4. Populate Response View details
+            responseTimeSpan.textContent = `${duration} ms`;
+            responseStatusBadge.textContent = `${responseStatus} ${getStatusText(responseStatus)}`;
+            
+            if (responseStatus >= 200 && responseStatus < 300) {
+                responseStatusBadge.className = 'status-badge approved';
+            } else if (responseStatus >= 400) {
+                responseStatusBadge.className = 'status-badge rejected';
+            } else {
+                responseStatusBadge.className = 'status-badge pending_faculty_approval';
+            }
+            
+            responseBodyPre.textContent = JSON.stringify(responseData, null, 2);
+            
+            // 5. Sync and update helper values / dashboard lists in the background
+            loadHelperData();
+            loadGlobalStats();
+            loadEvents();
+        }
+
+        function getStatusText(code) {
+            const statuses = {
+                200: 'OK',
+                201: 'Created',
+                202: 'Accepted',
+                204: 'No Content',
+                400: 'Bad Request',
+                401: 'Unauthorized',
+                403: 'Forbidden',
+                404: 'Not Found',
+                500: 'Internal Server Error'
+            };
+            return statuses[code] || '';
+        }
+
+        function copyTesterResponse() {
+            const text = document.getElementById('testerResponseBody').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Response copied to clipboard!', true);
+            }).catch(err => {
+                console.error('Failed to copy text', err);
+            });
+        }
+
+        // ─── System Management Functions ─────────────────────────────
+        async function populateManagementDropdowns() {
+            // Populate clubs
+            const clubSelect = document.getElementById('assignClubSelect');
+            if (clubSelect) {
+                clubSelect.innerHTML = '<option value="">Loading clubs...</option>';
+                const res = await makeRequest(`${API_BASE}/api/clubs`);
+                if (res && res.success) {
+                    clubSelect.innerHTML = res.data.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                } else {
+                    clubSelect.innerHTML = '<option value="">Error loading clubs</option>';
+                }
+            }
+
+            // Populate users for assignment
+            const userSelect = document.getElementById('assignUserSelect');
+            if (userSelect) {
+                userSelect.innerHTML = '<option value="">Loading users...</option>';
+                const res = await makeRequest(`${API_BASE}/api/users`);
+                if (res && res.success) {
+                    const assignableUsers = res.data.filter(u => u.role === 'STUDENT' || u.role === 'FACULTY_HEAD' || u.role === 'CLUB_HEAD');
+                    userSelect.innerHTML = assignableUsers.map(u => `<option value="${u.id}">${u.name} (${u.role.replace(/_/g, ' ')})</option>`).join('');
+                } else {
+                    userSelect.innerHTML = '<option value="">Error loading users</option>';
+                }
+            }
+        }
+
+        async function triggerDbReset() {
+            const btn = document.getElementById('btnResetDb');
+            btn.textContent = 'Resetting & Seeding...';
+            btn.disabled = true;
+            try {
+                const res = await makeRequest(`${API_BASE}/api/admin/reset-db`, 'POST');
+                if (res && res.success) {
+                    await loadDynamicUsers();
+                    await loadGlobalStats();
+                    await loadEvents();
+                    await loadHelperData();
+                    await populateManagementDropdowns();
+                }
+            } catch (e) {
+                // Caught network errors are handled by makeRequest
+            } finally {
+                btn.textContent = '⚡ Reset & Rich Seed DB';
+                btn.disabled = false;
+            }
+        }
+
+        async function submitCreateStudent(event) {
+            event.preventDefault();
+            const payload = {
+                name: document.getElementById('studName').value,
+                email: document.getElementById('studEmail').value,
+                phone: document.getElementById('studPhone').value,
+                enrollmentNumber: document.getElementById('studRoll').value,
+                year: parseInt(document.getElementById('studYear').value),
+                department: document.getElementById('studDept').value
+            };
+            const res = await makeRequest(`${API_BASE}/api/users/students`, 'POST', payload);
+            if (res && res.success) {
+                document.getElementById('createStudentForm').reset();
+                await loadDynamicUsers();
+                await populateManagementDropdowns();
+            }
+        }
+
+        async function submitCreateVenue(event) {
+            event.preventDefault();
+            const payload = {
+                name: document.getElementById('venueName').value,
+                location: document.getElementById('venueLoc').value,
+                capacity: parseInt(document.getElementById('venueCap').value),
+                hasProjector: document.getElementById('venueProj').checked,
+                hasAC: document.getElementById('venueAC').checked,
+                hasWhiteboard: document.getElementById('venueBoard').checked
+            };
+            const res = await makeRequest(`${API_BASE}/api/venues`, 'POST', payload);
+            if (res && res.success) {
+                document.getElementById('createVenueForm').reset();
+                await loadGlobalStats();
+                await loadHelperData();
+            }
+        }
+
+        async function submitAssignClub(event) {
+            event.preventDefault();
+            const userIdVal = document.getElementById('assignUserSelect').value;
+            const clubIdVal = document.getElementById('assignClubSelect').value;
+            if (!userIdVal || !clubIdVal) {
+                showToast('Please select both a user and a club.', false);
+                return;
+            }
+            const res = await makeRequest(`${API_BASE}/api/users/${userIdVal}/assign-club?clubId=${clubIdVal}`, 'POST');
+            if (res && res.success) {
+                await loadDynamicUsers();
+                await populateManagementDropdowns();
+            }
+        }
+    </script>
+</body>
+</html>
