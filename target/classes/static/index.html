@@ -9,22 +9,23 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-base: #000000;
-            --bg-surface: #09090b;
-            --bg-card: #09090b;
-            --border-glow: rgba(255, 255, 255, 0.08);
-            --border-light: #27272a;
+            --bg-base: #030a0d;
+            --bg-surface: #071720;
+            --bg-card: rgba(7, 23, 32, 0.75);
+            --border-glow: rgba(0, 242, 254, 0.15);
+            --border-light: rgba(0, 242, 254, 0.25);
+            --border-hover: rgba(5, 255, 163, 0.4);
             
-            --color-primary: #ffffff;
-            --color-primary-glow: rgba(255, 255, 255, 0.06);
-            --color-secondary: #a1a1aa;
-            --color-success: #ffffff;
-            --color-warning: #e4e4e7;
-            --color-danger: #a1a1aa;
-            --color-text-main: #ffffff;
-            --color-text-muted: #71717a;
+            --color-primary: #00f2fe;
+            --color-primary-glow: rgba(0, 242, 254, 0.1);
+            --color-secondary: #05ffa3;
+            --color-success: #00ff87;
+            --color-warning: #ffb300;
+            --color-danger: #ff5252;
+            --color-text-main: #e0f2f1;
+            --color-text-muted: #628388;
             
-            --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         * {
@@ -42,13 +43,13 @@
             flex-direction: column;
             overflow-x: hidden;
             background-image: 
-                radial-gradient(at 0% 0%, rgba(255, 255, 255, 0.03) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(255, 255, 255, 0.01) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(0, 242, 254, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(5, 255, 163, 0.05) 0px, transparent 50%);
         }
 
         header {
-            background: rgba(9, 9, 11, 0.8);
-            backdrop-filter: blur(12px);
+            background: rgba(7, 23, 32, 0.85);
+            backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border-light);
             padding: 1.25rem 2rem;
             display: flex;
@@ -57,15 +58,17 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
         }
 
         .brand h1 {
             font-size: 1.5rem;
-            font-weight: 600;
-            background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -0.02em;
+            text-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
         }
 
         .brand p {
@@ -98,19 +101,20 @@
             cursor: pointer;
         }
         .nav-tab:hover {
-            color: var(--color-text-main);
+            color: var(--color-primary);
         }
         .nav-tab.active {
-            color: var(--color-text-main);
-            border-bottom-color: #ffffff;
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
             font-weight: 600;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
         }
 
         .user-selector {
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            background: #09090b;
+            background: rgba(7, 23, 32, 0.9);
             border: 1px solid var(--border-light);
             padding: 0.5rem 1rem;
             border-radius: 6px;
@@ -118,7 +122,8 @@
         }
 
         .user-selector:hover {
-            border-color: #ffffff;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 12px var(--border-glow);
         }
 
         .user-selector span {
@@ -140,7 +145,7 @@
         }
 
         select option {
-            background-color: #09090b;
+            background-color: var(--bg-surface);
             color: var(--color-text-main);
         }
 
@@ -166,12 +171,14 @@
             border: 1px solid var(--border-light);
             border-radius: 8px;
             padding: 1.5rem;
-            box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
             transition: var(--transition-smooth);
         }
 
         .glass-panel:hover {
-            border-color: #52525b;
+            border-color: var(--border-hover);
+            box-shadow: 0 8px 32px 0 rgba(5, 255, 163, 0.05);
         }
 
         .panel-title {
@@ -184,10 +191,11 @@
             border-bottom: 1px solid var(--border-light);
             padding-bottom: 0.75rem;
             letter-spacing: -0.01em;
+            color: var(--color-primary);
         }
 
         .user-profile-badge {
-            background: #18181b;
+            background: rgba(0, 242, 254, 0.03);
             border: 1px solid var(--border-light);
             padding: 1rem;
             border-radius: 6px;
@@ -200,6 +208,7 @@
         .profile-info h3 {
             font-size: 1.05rem;
             font-weight: 600;
+            color: var(--color-text-main);
         }
 
         .profile-info p {
@@ -217,11 +226,11 @@
             letter-spacing: 0.05em;
         }
 
-        .role-tag.student { background: transparent; color: #ffffff; border: 1px solid #27272a; }
-        .role-tag.club_head { background: #ffffff; color: #000000; border: 1px solid #ffffff; }
-        .role-tag.faculty_head { background: transparent; color: #ffffff; border: 1px solid #71717a; }
-        .role-tag.dean { background: #27272a; color: #ffffff; border: 1px solid #27272a; }
-        .role-tag.info_cell { background: transparent; color: #a1a1aa; border: 1px solid #27272a; }
+        .role-tag.student { background: transparent; color: var(--color-text-main); border: 1px solid var(--border-light); }
+        .role-tag.club_head { background: var(--color-primary); color: var(--bg-base); border: 1px solid var(--color-primary); }
+        .role-tag.faculty_head { background: transparent; color: var(--color-secondary); border: 1px solid var(--color-secondary); }
+        .role-tag.dean { background: rgba(5, 255, 163, 0.2); color: var(--color-secondary); border: 1px solid var(--color-secondary); }
+        .role-tag.info_cell { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }
 
         .form-group {
             margin-bottom: 1.25rem;
@@ -243,7 +252,7 @@
 
         input, textarea, select.form-control {
             width: 100%;
-            background: #000000;
+            background: rgba(2, 9, 13, 0.8);
             border: 1px solid var(--border-light);
             border-radius: 6px;
             padding: 0.65rem 0.9rem;
@@ -255,29 +264,31 @@
         }
 
         input:focus, textarea:focus, select.form-control:focus {
-            border-color: #ffffff;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.15);
         }
 
         .btn {
-            background: #ffffff;
-            color: #000000;
-            border: 1px solid #ffffff;
+            background: var(--color-primary);
+            color: var(--bg-base);
+            border: 1px solid var(--color-primary);
             border-radius: 6px;
             padding: 0.6rem 1.2rem;
             font-size: 0.85rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: var(--transition-smooth);
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            box-shadow: none;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
         }
 
         .btn:hover {
-            background: #e4e4e7;
-            border-color: #e4e4e7;
+            background: var(--color-secondary);
+            border-color: var(--color-secondary);
             transform: translateY(-1px);
+            box-shadow: 0 0 20px rgba(5, 255, 163, 0.3);
         }
 
         .btn:active {
@@ -288,33 +299,39 @@
             background: transparent;
             border: 1px solid var(--border-light);
             color: var(--color-text-main);
+            box-shadow: none;
         }
 
         .btn-secondary:hover {
-            background: #18181b;
-            border-color: #71717a;
+            background: rgba(0, 242, 254, 0.08);
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.1);
         }
 
         .btn-success {
-            background: #ffffff;
-            color: #000000;
-            border: 1px solid #ffffff;
+            background: var(--color-success);
+            color: var(--bg-base);
+            border: 1px solid var(--color-success);
+            box-shadow: 0 0 15px rgba(0, 255, 135, 0.15);
         }
 
         .btn-success:hover {
-            background: #e4e4e7;
-            border-color: #e4e4e7;
+            background: #00d670;
+            border-color: #00d670;
+            box-shadow: 0 0 20px rgba(0, 255, 135, 0.3);
         }
 
         .btn-danger {
             background: transparent;
-            border: 1px solid #71717a;
-            color: #ffffff;
+            border: 1px solid var(--color-danger);
+            color: var(--color-danger);
+            box-shadow: none;
         }
 
         .btn-danger:hover {
-            background: #18181b;
-            border-color: #ffffff;
+            background: rgba(255, 82, 82, 0.08);
+            border-color: var(--color-danger);
+            box-shadow: 0 0 15px rgba(255, 82, 82, 0.2);
         }
 
         .events-grid {
@@ -325,7 +342,7 @@
         }
 
         .event-card {
-            background: #09090b;
+            background: var(--bg-surface);
             border: 1px solid var(--border-light);
             border-radius: 6px;
             padding: 1.25rem;
@@ -336,7 +353,8 @@
         }
 
         .event-card:hover {
-            border-color: #52525b;
+            border-color: var(--color-primary);
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.05);
         }
 
         .event-header {
@@ -348,6 +366,7 @@
         .event-name {
             font-size: 1.05rem;
             font-weight: 600;
+            color: var(--color-text-main);
         }
 
         .event-meta {
@@ -372,12 +391,12 @@
             text-transform: uppercase;
         }
 
-        .status-badge.pending_faculty_approval { background: transparent; color: #ffffff; border: 1px solid #71717a; }
-        .status-badge.pending_info_cell { background: transparent; color: #ffffff; border: 1px solid #a1a1aa; }
-        .status-badge.pending_dean_approval { background: transparent; color: #ffffff; border: 1px solid #ffffff; }
-        .status-badge.approved { background: #ffffff; color: #000000; border: 1px solid #ffffff; }
-        .status-badge.rejected { background: transparent; color: #71717a; border: 1px solid #27272a; }
-        .status-badge.venue_rejected { background: transparent; color: #71717a; border: 1px solid #27272a; }
+        .status-badge.pending_faculty_approval { background: transparent; color: var(--color-text-muted); border: 1px solid var(--border-light); }
+        .status-badge.pending_info_cell { background: rgba(0, 242, 254, 0.05); color: var(--color-primary); border: 1px solid var(--color-primary); }
+        .status-badge.pending_dean_approval { background: rgba(5, 255, 163, 0.05); color: var(--color-secondary); border: 1px solid var(--color-secondary); }
+        .status-badge.approved { background: var(--color-success); color: var(--bg-base); border: 1px solid var(--color-success); }
+        .status-badge.rejected { background: transparent; color: var(--color-danger); border: 1px solid var(--color-danger); }
+        .status-badge.venue_rejected { background: transparent; color: var(--color-danger); border: 1px solid var(--color-danger); }
 
         .event-description {
             font-size: 0.85rem;
@@ -399,7 +418,7 @@
         }
 
         .logs-container {
-            background: #000000;
+            background: #02090d;
             border: 1px solid var(--border-light);
             border-radius: 6px;
             font-family: 'JetBrains Mono', monospace;
@@ -415,15 +434,15 @@
         }
 
         .log-entry {
-            border-left: 2px solid #ffffff;
+            border-left: 2px solid var(--color-primary);
             padding-left: 0.5rem;
             animation: fadeIn 0.25s ease-out;
         }
 
-        .log-entry.get { border-left-color: #a1a1aa; }
-        .log-entry.post { border-left-color: #ffffff; }
-        .log-entry.put { border-left-color: #e4e4e7; }
-        .log-entry.error { border-left-color: #52525b; }
+        .log-entry.get { border-left-color: var(--color-primary); }
+        .log-entry.post { border-left-color: var(--color-secondary); }
+        .log-entry.put { border-left-color: var(--color-success); }
+        .log-entry.error { border-left-color: var(--color-danger); }
 
         .log-header {
             display: flex;
@@ -446,7 +465,7 @@
             color: #d4d4d8;
             white-space: pre-wrap;
             margin-top: 0.25rem;
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(0, 242, 254, 0.02);
             padding: 0.5rem;
             border-radius: 4px;
             overflow-x: auto;
@@ -455,7 +474,7 @@
         .notification-bell {
             position: relative;
             cursor: pointer;
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(0, 242, 254, 0.02);
             border: 1px solid var(--border-light);
             width: 40px;
             height: 40px;
@@ -467,15 +486,16 @@
         }
 
         .notification-bell:hover {
-            border-color: #ffffff;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
         }
 
         .notification-count {
             position: absolute;
             top: -4px;
             right: -4px;
-            background: #ffffff;
-            color: #000000;
+            background: var(--color-primary);
+            color: var(--bg-base);
             font-size: 0.65rem;
             font-weight: bold;
             border-radius: 50%;
@@ -493,7 +513,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(2, 9, 13, 0.85);
             backdrop-filter: blur(8px);
             display: none;
             align-items: center;
@@ -502,7 +522,7 @@
         }
 
         .modal {
-            background: #09090b;
+            background: var(--bg-surface);
             border: 1px solid var(--border-light);
             border-radius: 8px;
             width: 90%;
@@ -530,7 +550,7 @@
         }
 
         .modal-close:hover {
-            color: var(--color-text-main);
+            color: var(--color-primary);
         }
 
         .notification-list {
@@ -542,7 +562,7 @@
         }
 
         .notification-item {
-            background: rgba(255,255,255,0.01);
+            background: rgba(0, 242, 254, 0.01);
             border: 1px solid var(--border-light);
             border-radius: 6px;
             padding: 0.75rem;
@@ -552,11 +572,12 @@
         }
 
         .notification-item:hover {
-            border-color: #71717a;
+            border-color: var(--color-primary);
+            background: rgba(0, 242, 254, 0.03);
         }
 
         .notification-item.unread {
-            border-left: 3px solid #ffffff;
+            border-left: 3px solid var(--color-primary);
         }
 
         .notification-item .time {
@@ -576,9 +597,9 @@
         }
 
         .loader {
-            border: 2px solid rgba(255,255,255,0.1);
+            border: 2px solid rgba(0, 242, 254, 0.1);
             border-radius: 50%;
-            border-top: 2px solid #ffffff;
+            border-top: 2px solid var(--color-primary);
             width: 20px;
             height: 20px;
             animation: spin 0.8s linear infinite;
@@ -615,7 +636,8 @@
             font-size: 1.75rem;
             font-weight: 700;
             margin-top: 0.25rem;
-            color: #ffffff;
+            color: var(--color-primary);
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
         }
 
         .stat-label {
@@ -646,12 +668,13 @@
         }
 
         .tab-btn:hover {
-            color: var(--color-text-main);
+            color: var(--color-primary);
         }
 
         .tab-btn.active {
-            color: #000000;
-            background: #ffffff;
+            color: var(--bg-base);
+            background: var(--color-primary);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
         }
 
         .tab-content {
@@ -692,15 +715,16 @@
             background: transparent;
         }
         .tester-endpoint-btn:hover {
-            color: var(--color-text-main);
-            background: rgba(255,255,255,0.02);
+            color: var(--color-primary);
+            background: rgba(0, 242, 254, 0.02);
             border-color: var(--border-light);
         }
         .tester-endpoint-btn.active {
             color: #ffffff;
-            background: #18181b;
-            border-color: #52525b;
-            font-weight: 500;
+            background: rgba(0, 242, 254, 0.08);
+            border-color: var(--color-primary);
+            font-weight: 600;
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.1);
         }
         .method-badge {
             font-size: 0.65rem;
@@ -710,10 +734,10 @@
             min-width: 38px;
             text-align: center;
         }
-        .method-badge.get { background: transparent; color: #a1a1aa; border: 1px solid #71717a; }
-        .method-badge.post { background: #ffffff; color: #000000; border: 1px solid #ffffff; }
-        .method-badge.put { background: transparent; color: #ffffff; border: 1px solid #ffffff; }
-        .method-badge.delete { background: transparent; color: #71717a; border: 1px solid #27272a; }
+        .method-badge.get { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }
+        .method-badge.post { background: var(--color-secondary); color: var(--bg-base); border: 1px solid var(--color-secondary); }
+        .method-badge.put { background: transparent; color: var(--color-success); border: 1px solid var(--color-success); }
+        .method-badge.delete { background: transparent; color: var(--color-danger); border: 1px solid var(--color-danger); }
 
         /* ─── Toast Notifications ─── */
         #toast-container {
@@ -728,7 +752,7 @@
         }
         .toast {
             pointer-events: auto;
-            background: #09090b;
+            background: var(--bg-surface);
             border: 1px solid var(--border-light);
             color: var(--color-text-main);
             padding: 0.85rem 1.25rem;
@@ -737,7 +761,7 @@
             font-weight: 500;
             min-width: 280px;
             max-width: 400px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -751,10 +775,10 @@
             transform: translateY(0);
         }
         .toast-success {
-            border-left: 3px solid #ffffff;
+            border-left: 3px solid var(--color-success);
         }
         .toast-error {
-            border-left: 3px solid #71717a;
+            border-left: 3px solid var(--color-danger);
         }
         .toast-close {
             cursor: pointer;
@@ -767,7 +791,7 @@
             transition: var(--transition-smooth);
         }
         .toast-close:hover {
-            color: var(--color-text-main);
+            color: var(--color-primary);
         }
     </style>
 </head>
